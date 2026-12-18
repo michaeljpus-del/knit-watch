@@ -1,34 +1,59 @@
 name: watch
 on:
   schedule:
-    - cron: "7 * * * *"   # 每小时第 7 分钟（UTC，避开整点拥堵）
-  workflow_dispatch: {}   # 可在 Actions 页面手动运行
+    - cron: "7 * * * *"   # 每小时第 7 分钟（UTC）
+  workflow_dispatch:
   push:
     branches: [main]      # 改了 config.yaml 等文件后立刻跑一轮
-concurrency: { group: watch, cancel-in-progress: false }
-permissions: { contents: read }
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+permissions:
+  contents: write         # 只用于把日志推到 run-logs 分支
+
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 55   # 76 个搜索词 × 4 平台，每次请求间隔 3–6 秒，一轮约 25–35 分钟
+    timeout-minutes: 55   # 76 个搜索词 × 4 平台，请求间隔 3–6 秒，一轮约 25–35 分钟
     steps:
       - uses: actions/checkout@v4
+
       - uses: astral-sh/setup-uv@v6
-        with: { enable-cache: true }
+
       - name: 恢复数据库（去重/降价/已通知记录）
         uses: actions/cache/restore@v4
-        with: { path: data, key: db-${{ github.run_id }}, restore-keys: db- }
+        with:
+          path: data
+          key: db-${{ github.run_id }}
+          restore-keys: db-
+
       - name: 扫描
-        run: uv run python main.py scan
+        run: |
+          mkdir -p logs data
+          uv run python main.py scan 2>&1 | tee logs/run-output.txt
+          exit "${PIPESTATUS[0]}"
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
           NOTIFY_FROM: "Knit Watch <onboarding@resend.dev>"
+
       - name: 保存数据库
         if: always()
         uses: actions/cache/save@v4
-        with: { path: data, key: db-${{ github.run_id }} }
-      - name: 上传日志
+        with:
+          path: data
+          key: db-${{ github.run_id }}
+
+      - name: 把日志推到 run-logs 分支（方便排查）
         if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: logs, path: logs, retention-days: 7 }
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ job.status }}
+        run: |
+          mkdir -p /tmp/out && cp -r logs /tmp/out/ || true
+          echo "status=$STATUS run=$GITHUB_RUN_ID event=$GITHUB_EVENT_NAME time=$(date -u +%FT%TZ)" > /tmp/out/STATUS
+          cd /tmp/out && git init -q -b run-logs && git add -A
+          git -c user.name=knit-watch -c user.email=knit-watch@users.noreply.github.com commit -qm "run $GITHUB_RUN_ID $STATUS"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" run-logs
