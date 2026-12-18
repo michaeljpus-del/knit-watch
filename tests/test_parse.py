@@ -496,3 +496,8 @@ def test_cruciani_focus():
     assert _yahoo("x3", t, d.replace("身幅 60", "身幅 55"), price=15000).focus == ""   # 尺寸不符
     assert _yahoo("x4", t.replace("チャコール", "オレンジ"), d, price=15000).focus == ""  # 颜色不符
     assert _yahoo("x5", "ブリオーニ シルクカシミヤ Vネック ニット チャコール", d, price=15000).focus == ""  # 别的牌子
+
+
+def test_dotted_separator_mercari_template():
+    s = P.parse_sizes("サイズ:54 / 肩幅···44cm / 身幅···52cm / 袖丈･･･62cm / 着丈…70cm")
+    assert (s.shoulder, s.chest, s.sleeve, s.length) == (44, 52, 62, 70)

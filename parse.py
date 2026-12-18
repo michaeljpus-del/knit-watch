@@ -38,7 +38,7 @@ _LAB = "|".join(re.escape(a) for a in sorted(_KEY, key=len, reverse=True))
 _SANE = {"shoulder": (30, 70), "chest": (35, 80), "circ": (80, 165), "sleeve": (40, 95), "length": (45, 100), "yuki": (60, 105)}
 _APX = r"(?:約|およそ|ca\.?|approx\.?|about)?"
 _SINGLE = re.compile(
-    rf"(?<![A-Za-z])({_LAB})\s*(?:[(\[（【][^)\]）】\n]{{0,15}}[)\]）】])?\s*[:=\-・/]?\s*{_APX}\s*(\d{{2,3}}(?:\.\d+)?)(?!\d)\s*(?:cm|センチ)?", I)
+    rf"(?<![A-Za-z])({_LAB})\s*(?:[(\[（【][^)\]）】\n]{{0,15}}[)\]）】])?\s*(?:[:=\-・/·…~〜.]\s*){{0,4}}{_APX}\s*(\d{{2,3}}(?:\.\d+)?)(?!\d)\s*(?:cm|センチ)?", I)
 _SEP = r"\s*[/×xX*・,、|]\s*"
 _NUMCM = rf"{_APX}\s*\d{{2,3}}(?:\.\d+)?\s*(?:cm)?"
 _TAB = re.compile(rf"((?:{_LAB})(?:{_SEP}(?:{_LAB}))+)\s*(?:\(cm\))?\s*[:\n]?\s*({_NUMCM}(?:{_SEP}{_NUMCM})+)", I)
