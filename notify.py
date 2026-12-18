@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import re
 import logging
 import os
 from datetime import datetime
@@ -69,16 +70,20 @@ def _block_html(block: str) -> str:
 def send_email(subject: str, text: str, html_body: str) -> bool:
     key, sender, to = (os.environ.get(k) for k in ("RESEND_API_KEY", "NOTIFY_FROM", "NOTIFY_TO"))
     if not (key and sender and to):
-        log.error("缺少 RESEND_API_KEY / NOTIFY_FROM / NOTIFY_TO（在 .env 里设置），邮件未发送")
+        log.error("缺少 RESEND_API_KEY / NOTIFY_TO（GitHub 仓库 Settings → Secrets），邮件未发送")
         return False
     try:
         r = httpx.post("https://api.resend.com/emails", headers={"Authorization": f"Bearer {key}"}, timeout=30,
                        json={"from": sender, "to": [a.strip() for a in to.split(",")], "subject": subject, "text": text, "html": html_body})
     except httpx.HTTPError as e:
-        log.error("Resend 请求失败：%s", e)
+        log.error("Resend 请求失败：%s", _mask(str(e)))
         return False
     if r.status_code >= 300:
-        log.error("Resend 返回 %s：%s", r.status_code, r.text[:300])
+        log.error("Resend 返回 %s：%s", r.status_code, _mask(r.text[:300]))  # 仓库公开，日志里不留邮箱
         return False
     log.info("邮件已发送：%s", subject)
     return True
+
+
+def _mask(s: str) -> str:
+    return re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "***@***", s)
