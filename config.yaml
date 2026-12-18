@@ -171,7 +171,7 @@ categories:
       - "ビキューナ コート"
 
 # 女装 / 童装（标题或分类含这些就排除，所有品类通用）
-not_mens: "レディース|レディス|ウィメンズ|ウイメンズ|women|womens|ladies|lady'?s|婦人|キッズ|子供|子ども|こども|ジュニア|\\bkids?\\b|\\bboys?\\b|\\bgirls?\\b"
+not_mens: "レリアン|leilian|自由区|23区|組曲|ICB|ナラカミーチェ|マックスマーラ|max\\s*mara|レディース|レディス|ウィメンズ|ウイメンズ|women|womens|ladies|lady'?s|婦人|キッズ|子供|子ども|こども|ジュニア|\\bkids?\\b|\\bboys?\\b|\\bgirls?\\b"
 
 # ---------- 二手状态 ----------
 condition:

@@ -470,3 +470,9 @@ def test_size_table_rows():
     assert ev.verdict == "match" and ev.sizes.shoulder == 49
     ev = _yahoo("t2", "ロロピアーナ カシミヤ クルーネック ニット", "52 肩幅44 身幅52\\n54 肩幅45 身幅54\\nカシミヤ100%")
     assert ev.verdict == "reject"
+
+
+def test_moth_licking_and_womens_brand():
+    assert "虫食い" in P.detect_defects("背中に虫舐め跡があります。")[0]
+    ev = _yahoo("w1", "レリアン カシミヤ100% コート", "肩幅50 身幅60 カシミヤ100%", cat=COAT)
+    assert ev.verdict == "reject"
