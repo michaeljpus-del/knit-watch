@@ -95,6 +95,7 @@ categories:
     deal: {top: 20000, other: 12000}
     fake_suspect_below: 20000
     size:
+      raglan_yuki: [86.0, 94.0]   # 只写裄丈时（插肩/大衣常见）：短于 86 袖子不够长
       shoulder: [48, 52]          # 硬性
       chest: [59, 65]             # 硬性（胸囲会自动 ÷2）
       sleeve: [63, 70]            # 软性
