@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "7 * * * *"   # 每小时第 7 分钟（UTC，避开整点拥堵）
   workflow_dispatch: {}   # 可在 Actions 页面手动运行
+  push:
+    branches: [main]      # 改了 config.yaml 等文件后立刻跑一轮
 concurrency: { group: watch, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
