@@ -486,3 +486,13 @@ def test_image_before_link():
     assert it.image.startswith("https://") and it.image.endswith(".jpg")
     h = notify._block_html(f"标题\n{notify.IMG}{it.image}\nhttps://x/item")
     assert h.index("<img") < h.index(">https://x/item<") and notify.IMG not in h
+
+
+def test_cruciani_focus():
+    t, d = "クルチアーニ シルクカシミヤ Vネック ニット 56 チャコール", "肩幅 50cm / 身幅 60cm / 袖丈 68cm / 着丈 71cm\n組成 シルク 30% カシミヤ 70%"
+    ev = _yahoo("x1", t, d, price=19800)
+    assert ev.focus == "CRUCIANI" and ev.instant
+    assert _yahoo("x2", t, d, price=21000).focus == ""                      # 超 2 万
+    assert _yahoo("x3", t, d.replace("身幅 60", "身幅 55"), price=15000).focus == ""   # 尺寸不符
+    assert _yahoo("x4", t.replace("チャコール", "オレンジ"), d, price=15000).focus == ""  # 颜色不符
+    assert _yahoo("x5", "ブリオーニ シルクカシミヤ Vネック ニット チャコール", d, price=15000).focus == ""  # 别的牌子

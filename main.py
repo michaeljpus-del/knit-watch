@@ -220,7 +220,8 @@ def send_events(db: DB, cfg: dict, instant: bool, now: datetime, ending_secs: li
     if not any(b for _, b in secs):
         return db.mark_sent(ids, now) if ids else None
     text, body = notify.build_message(secs, footer)
-    subj = f"{cfg['notify']['subject_prefix']} {title}：" + "｜".join(counts)
+    focus = sorted({i["ev"].get("focus") for i, _, _ in items} - {None, ""})
+    subj = f"{cfg['notify']['subject_prefix']} " + "".join(f"🎯{x} " for x in focus) + f"{title}：" + "｜".join(counts)
     if n := sum(k == "ending" for _, k, _ in items):
         subj += f"｜⏰即将结束 {n}"
     subj += " 🦙" * any(i["ev"]["vicuna"] for i, _, _ in items)

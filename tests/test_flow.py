@@ -44,7 +44,7 @@ def _scan(cfg, dry=False):
 
 def test_flow(env):
     site, sent, cfg, root = env
-    site.items["k1"] = _d("k1", "クルチアーニ シルクカシミヤ クルーネック ニット 56 ネイビー", 20000)       # 普通 → 日报
+    site.items["k1"] = _d("k1", "クルチアーニ シルクカシミヤ クルーネック ニット 56 ネイビー", 25000)       # 普通 → 日报
     site.items["k2"] = _d("k2", "ロロピアーナ ベビーカシミヤ クルーネック ニット 54", 25000)              # 稀有 → 即时
     site.items["k3"] = _d("k3", "クルチアーニ ニット 56", 20000, "肩幅53 身幅60 カシミヤ100%")          # 排除
     _scan(cfg)
@@ -59,10 +59,10 @@ def test_flow(env):
     M.digest(cfg)
     assert len(sent) == 2
 
-    site.items["k1"].price = 17000  # 降价 ≥10%
+    site.items["k1"].price = 22000  # 降价 ≥10%（仍高于 CRUCIANI 重点线 2 万）
     _scan(cfg)
     M.digest(cfg)
-    assert "¥20,000→¥17,000" in sent[-1][1]
+    assert "¥25,000→¥22,000" in sent[-1][1]
 
     site.items["k1"].end = M.now_jst() + timedelta(hours=2)  # 结束前 3 小时提醒
     db = M.DB(root / "data" / "knitwatch.db")
@@ -77,7 +77,7 @@ def test_combined_email_knit_block_before_coat_block(env):
     site, sent, cfg, root = env
     site.items["c1"] = _d("c1", "ロロピアーナ カシミヤ100% チェスターコート 54", 35000, "肩幅50 身幅62 袖丈66 着丈100 カシミヤ100%")
     site.items["c2"] = _d("c2", "ゼニア カシミヤ100% ステンカラーコート 54", 38000, "カシミヤ100%")                      # 外套：要确认
-    site.items["k1"] = _d("k1", "クルチアーニ シルクカシミヤ クルーネック ニット 56 ネイビー", 20000)
+    site.items["k1"] = _d("k1", "クルチアーニ シルクカシミヤ クルーネック ニット 56 ネイビー", 25000)
     site.items["k2"] = _d("k2", "ゼニア カシミヤ100% クルーネック ニット XL", 22000, "カシミヤ100%")                      # 羊绒衫：要确认
     _scan(cfg)
     assert sent == []  # 都不是划算/稀有 → 不即时

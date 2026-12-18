@@ -33,10 +33,11 @@ class Eval:
     deal: bool = False
     rare: bool = False
     vicuna: bool = False
+    focus: str = ""                # 「重点关注」命中时 = 标签（如 CRUCIANI），立即单独提醒
 
     @property
     def instant(self) -> bool:
-        return (self.verdict == "match" and (self.deal or self.rare)) or (self.vicuna and self.verdict != "reject")
+        return (self.verdict == "match" and (self.deal or self.rare or bool(self.focus))) or (self.vicuna and self.verdict != "reject")
 
     def dump(self) -> dict:
         """存库/发邮件用的扁平结果。"""
@@ -198,4 +199,9 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
     ev.deal = deal_price is not None and deal_price <= cat["deal"]["top" if tier in TOP else "other"]
     ev.rare = ev.vicuna or any(re.search(p, nfull, I) for p in cfg["rare"]["keywords"]) or bool(
         br and br.name in cfg["rare"]["brands_with_silk_cashmere"] and mv.label == "丝羊绒")
+    # ---- 重点关注：指定品牌 + 尺寸/颜色/面料全符合（verdict=match）+ 价格 ≤ 上限 → 立即提醒 ----
+    fp = min(p for p in (price, it.buy_now) if p) if (price or it.buy_now) else None
+    for f in cfg.get("focus", []):
+        if ev.verdict == "match" and br and br.name == f["brand"] and fp is not None and fp <= f["price_max"] and f.get("cat", cat["name"]) == cat["name"]:
+            ev.focus = f.get("label", f["brand"])
     return ev
