@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import json
 import logging
@@ -74,17 +75,17 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
     results: list[tuple[Item, Eval]] = []
     stats: Counter = Counter()
 
-    for platform, site in SITES.items():
+    def run_platform(platform: str, site: dict) -> None:  # 每个平台一个线程；同一网站内部仍按 3–6 秒间隔
         if not cfg["platforms"].get(platform) or (only and platform not in only):
-            continue
+            return
         until = parse_dt(db.get_meta(f"blocked_until:{platform}"))
         if until and until > now:
             log.warning("[%s] 封锁冷却中，%s 前跳过", platform, until)
-            continue
+            return
         f, seen, details = Fetcher(cfg, platform), {}, 0
         try:
-            random.shuffle(queries)
-            for cname, q in queries:
+            order = random.sample(queries, len(queries))
+            for cname, q in order:
                 try:
                     for it in site["search"](f, q, cats[cname]["price_max"]):
                         seen.setdefault(it.id, (cats[cname], it))
@@ -135,6 +136,9 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
         finally:
             f.close()
         log.info("[%s] 共请求 %d 次（详情页 %d）", platform, f.requests, details)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(lambda kv: run_platform(*kv), SITES.items()))
 
     if dry:
         return print_dry_run(cfg, results, stats, now)

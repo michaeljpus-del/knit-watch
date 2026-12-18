@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
+
+LOCK = threading.RLock()
 from datetime import datetime
 
 SCHEMA = """
@@ -35,13 +38,14 @@ def parse_dt(s: str | None) -> datetime | None:
 
 class DB:
     def __init__(self, path):
-        self.conn = sqlite3.connect(str(path))
+        self.conn = sqlite3.connect(str(path), check_same_thread=False)  # 四个平台并行写，用锁串行化
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
 
     def q(self, sql: str, *args) -> list[sqlite3.Row]:
-        cur = self.conn.execute(sql, args)
-        self.conn.commit()
+        with LOCK:
+            cur = self.conn.execute(sql, args)
+            self.conn.commit()
         return cur.fetchall()
 
     def get(self, platform: str, id_: str):
