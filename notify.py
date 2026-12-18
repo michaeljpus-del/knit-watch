@@ -39,8 +39,10 @@ def format_item(info: dict, now: datetime, label: str, kind: str = "new", extra:
         f"颜色：{ev['color']}{' ★' if ev['color_priority'] else ''}",
         "；".join(ev["warn"]) or "⚠ 无",
         info["title"],
-        info["url"],
     ]
+    if info.get("image"):
+        lines.append(IMG + info["image"])
+    lines.append(info["url"])
     return "\n".join(lines)
 
 
@@ -61,10 +63,17 @@ def build_message(sections: list[tuple[str, list[str]]], footer: str = "") -> tu
     return "\n\n".join(txt), "<div style='font-family:-apple-system,Helvetica,sans-serif'>" + "".join(htm) + "</div>"
 
 
+IMG = "🖼 "  # 块里以此开头的行 = 主图 URL；HTML 里显示成图片（点图片也能打开商品）
+
+
 def _block_html(block: str) -> str:
     *lines, url = block.split("\n")
+    u = html.escape(url)
+    imgs = [x[len(IMG):] for x in lines if x.startswith(IMG + "http")]
+    lines = [x for x in lines if not x.startswith(IMG + "http")]
+    pic = "".join(f"<a href='{u}'><img src='{html.escape(i)}' alt='' style='display:block;max-width:260px;max-height:260px;border-radius:6px;margin:8px 0'></a>" for i in imgs[:1])
     return ("<div style='border:1px solid #ddd;border-radius:8px;padding:10px 12px;margin:8px 0;line-height:1.5'>"
-            + "<br>".join(html.escape(x) for x in lines) + f"<br><a href='{html.escape(url)}'>{html.escape(url)}</a></div>")
+            + "<br>".join(html.escape(x) for x in lines) + pic + f"<a href='{u}'>{u}</a></div>")
 
 
 def send_email(subject: str, text: str, html_body: str) -> bool:

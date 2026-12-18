@@ -42,6 +42,7 @@ class Item:
     brand: str = ""
     closed: bool = False
     overseas: bool = False
+    image: str = ""      # 主图 URL（邮件里放在链接前）
 
 
 def yen(s) -> int | None:
@@ -200,6 +201,8 @@ def yahoo_parse(p: Page, it: Item) -> Item:
     it.catg = " ".join(c.get("name", "") for c in (d.get("category") or {}).get("path", []))
     if e := d.get("endTime"):
         it.end = datetime.fromisoformat(e).replace(tzinfo=None)  # +09:00 = JST
+    img = d.get("img") or d.get("images") or []
+    it.image = (img[0].get("image") or img[0].get("url") or "") if img and isinstance(img[0], dict) else p.meta("og:image")
     it.closed = d.get("status", "open") != "open"
     return it
 
@@ -243,6 +246,7 @@ def paypay_detail(f: Fetcher, it: Item) -> Item:
     it.brand = b.get("name", "") if isinstance(b, dict) else str(b)
     it.attrs = between(p.text, ["商品の情報", "商品情報"], ["配送", "出品者"], 1500)
     it.cond = parse_condition(c.get("name", "") if isinstance(c, dict) else str(c)) or parse_condition(it.attrs) or parse_condition(p.text)
+    it.image = p.meta("og:image")
     it.closed = str(d.get("status") or d.get("itemStatus") or "OPEN").upper() not in ("OPEN", "ON_SALE") or _sold(p.text)
     return it
 
@@ -286,6 +290,7 @@ def rakuma_detail(f: Fetcher, it: Item) -> Item:
     it.attrs = p.select([".item__details", "table[class*='item']", "[class*='item-info']"]) or between(p.text, ["商品の情報", "カテゴリ"], ["配送料", "コメント"], 1500)
     it.cond = parse_condition(it.attrs) or parse_condition(p.text)
     it.catg = between(p.text, ["カテゴリ"], ["ブランド", "サイズ"], 120)
+    it.image = p.meta("og:image") or (j.get("image")[0] if isinstance(j.get("image"), list) and j.get("image") else j.get("image") or "")
     it.closed = "OutOfStock" in str(offers.get("availability")) or "SoldOut" in str(offers.get("availability")) or _sold(p.text)
     return it
 
@@ -325,6 +330,7 @@ def mercari_detail(f: Fetcher, it: Item) -> Item:
     it.cond = parse_condition(x.item_condition.name)
     it.attrs = "色 " + " ".join(c.name for c in x.colors)
     it.catg = x.item_category.name
+    it.image = (x.photos or x.thumbnails or [""])[0]
     it.closed = "on_sale" not in str(x.status).lower()
     it.overseas = "海外" in str(getattr(x.shipping_from_area, "name", ""))
     return it

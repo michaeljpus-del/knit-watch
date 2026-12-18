@@ -180,7 +180,8 @@ def record(db: DB, cfg: dict, it: Item, cat: str, ev: Eval, row, fetched: str, n
 # ---------------------------------------------------------------------------
 
 def _info(row) -> dict:
-    return dict(row) | {"ev": json.loads(row["ev_json"])}
+    image = json.loads(row["item_json"] or "{}").get("image", "") if "item_json" in row.keys() else ""
+    return dict(row) | {"ev": json.loads(row["ev_json"]), "image": image}
 
 
 def cat_sections(cfg: dict, items: list[tuple[dict, str, dict]], now: datetime) -> tuple[list, list[str]]:
@@ -279,7 +280,7 @@ def check(cfg: dict, urls: list[str]) -> None:
             f.close()
         evs = [evaluate(it, c, cfg, brands, now) for c in cfg["categories"]]
         ev = next((e for e in evs if not any(r.startswith("款式") for r in e.reject)), evs[0])  # 款式对得上的那个品类
-        info = {"platform": platform, "cat": ev.cat, "title": it.title, "url": url, "price": it.price, "buy_now": it.buy_now, "end_time": iso(it.end), "ev": ev.dump()}
+        info = {"platform": platform, "cat": ev.cat, "title": it.title, "url": url, "price": it.price, "buy_now": it.buy_now, "end_time": iso(it.end), "ev": ev.dump(), "image": it.image}
         print("-" * 70 + "\n" + notify.format_item(info, now, SITES[platform]["label"]))
         print(f"→ 品类：{ev.cat}｜结论：{ev.verdict}\n  排除原因：{'；'.join(ev.reject)}\n  要确认：{'；'.join(ev.confirm)}")
         print(f"  尺寸组：{ev.sizes.groups}｜状态：{'已结束' if it.closed else '在售'}｜结束：{it.end}｜即时提醒：{ev.instant}｜正文 {len(it.desc)} 字")

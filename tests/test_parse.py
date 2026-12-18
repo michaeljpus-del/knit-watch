@@ -476,3 +476,13 @@ def test_moth_licking_and_womens_brand():
     assert "虫食い" in P.detect_defects("背中に虫舐め跡があります。")[0]
     ev = _yahoo("w1", "レリアン カシミヤ100% コート", "肩幅50 身幅60 カシミヤ100%", cat=COAT)
     assert ev.verdict == "reject"
+
+
+def test_image_before_link():
+    import sites
+    import notify
+    from sites import Item
+    it = sites.yahoo_parse(sites.Page((FIX / "yahoo_e427655635.html").read_text(encoding="utf-8")), Item("yahoo_auction", "e427655635", "u"))
+    assert it.image.startswith("https://") and it.image.endswith(".jpg")
+    h = notify._block_html(f"标题\n{notify.IMG}{it.image}\nhttps://x/item")
+    assert h.index("<img") < h.index(">https://x/item<") and notify.IMG not in h
