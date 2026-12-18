@@ -8,7 +8,7 @@ permissions: { contents: read }
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55   # 76 个搜索词 × 4 平台，每次请求间隔 3–6 秒，一轮约 25–35 分钟
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
