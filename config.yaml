@@ -1,0 +1,293 @@
+# ============================================================
+#  knit-watch 配置：所有筛选条件只在这里。改完保存即可，下一轮扫描自动生效。
+#  在 GitHub 网页上直接编辑本文件并提交即可，下一轮（每小时）自动生效。
+# ============================================================
+
+# 邮件里按这个顺序分段：先羊绒衫，后外套。每个品类各自一套 搜索词/尺寸/价格/款式/面料。
+categories:
+  # ---------------- 羊绒衫 ----------------
+  - name: knit
+    label: 羊绒衫
+    emoji: "🧶"
+    price_max: 30000              # 日元；雅虎拍卖按当前价，有即决价时任一 ≤ 上限即可
+    deal: {top: 15000, other: 9000}   # 「特别划算」→ 白天立即提醒。top=A/A_lux 品牌；other=B 及其它
+    fake_suspect_below: 15000     # A 档/奢侈品牌 全新或未使用 且低于此价 → 标注「⚠ 疑似假货」（不排除）
+    size:                         # 平铺实测 cm
+      shoulder: [48, 50]          # 硬性
+      chest: [58, 62]             # 硬性（胸囲会自动 ÷2）
+      sleeve: [63, 70]            # 软性：超出只标注
+      length: [66, 74]            # 软性：超出只标注
+      raglan_yuki: [86, 92]       # 插肩袖：裄丈在此范围且身宽符合 → 要确认
+      label_sizes_ok: ["54", "55", "56", "XL", "XXL", "3XL"]   # 无实测时：A 档品牌 + 面料 OK + 这些标签 → 要确认
+      label_mismatch_max_small: 48  # 标签尺码 ≤ 此数（或 S/M）但肩宽 ≥48 → ⚠ 尺寸存疑
+    material:
+      rule: knit                  # 羊绒/丝羊绒/羊毛羊绒(羊绒≥30%)/骆马毛/顶级羊毛
+      max_synthetic_pct: 5
+      min_cashmere_pct: 30
+    style:                        # include：标题或分类必须含；exclude：标题含任一即排除（名称是排除原因）
+      include: "ニット|セーター|knit|sweater|pullover|プルオーバー|jumper|maglia|maglione|ポロ|polo|クルー\\s*ネック|v\\s*ネック|crew\\s*neck|v-?neck|girocollo"
+      exclude:
+        开衫: "カーディガン|cardigan|カーデ(?!ィ)"
+        高领: "タートル|turtle|モックネック|mock\\s*neck|ハイネック|ロールネック|roll\\s*neck"
+        马甲: "ベスト(?!セラー|コンディション|状態|な|に)|vest|ジレ|gilet|スリップオーバー|ノースリーブ"
+        连帽: "パーカー|フーディ|hoodie|フード付|hooded"
+        拉链: "ジップ|zip|ジッパー|ファスナー"
+        短袖: "半袖|ショートスリーブ|short\\s*sleeve|[57五七]分袖|s/s(?![a-z])"
+        非针织: "マフラー|ストール|スカーフ|ショール|コート|ジャケット|ブルゾン|パンツ|スラックス|スーツ|セットアップ|アンサンブル|手袋|グローブ|ニット帽|ビーニー|帽子|ブランケット|ソックス|靴下|ネクタイ|ニットタイ|ポーチ|バッグ|スニーカー|シューズ|ワンピース|スカート|ドレス|ポンチョ|ケープ|scarf|muffler|stole|coat|jacket|pants|beanie|gloves|blanket|socks"
+      kinds:                      # 按顺序，先命中先用
+        针织POLO: "ニット\\s*ポロ|ポロ\\s*ニット|ポロシャツ|ポロカラー|polo\\s*shirt|knit\\s*polo"
+        V领: "v\\s*ネック|ブイネック|v-?neck|scollo\\s*a\\s*v"
+        圆领: "クルー|crew|丸首|ラウンドネック|round\\s*neck|girocollo"
+      default_kind: 领型不明
+    material_hint: "カシミ[ヤア]|cashmere|ビキューナ|vicu|シルク"   # 标题没品牌时，至少要有这类词才值得看详情
+    queries:
+      - "ロロピアーナ ニット"
+      - "ブルネロクチネリ ニット"
+      - "ゼニア ニット"
+      - "コロンボ カシミヤ"
+      - "キートン ニット"
+      - "ブリオーニ ニット"
+      - "マーロ ニット"
+      - "クルチアーニ ニット"
+      - "フェデーリ ニット"
+      - "グランサッソ ニット"
+      - "ピアチェンツァ ニット"
+      - "アニオナ ニット"
+      - "エルメス ニット メンズ"
+      - "トムフォード ニット"
+      - "プラダ ニット メンズ"
+      - "バランタイン ニット"
+      - "ジョンストンズ カシミヤ ニット"
+      - "ジョンスメドレー ニット XL"
+      - "ドルモア ニット"
+      - "プリングル カシミヤ ニット"
+      - "アルマーニ ニット カシミヤ"
+      - "ディオールオム ニット"
+      - "グッチ ニット メンズ"
+      - "ルイヴィトン ニット メンズ"
+      - "サンローラン ニット メンズ"
+      - "ボッテガ ニット メンズ"
+      - "ベルルッティ ニット"
+      - "セリーヌ ニット メンズ"
+      - "フェンディ ニット メンズ"
+      - "ヴァレンティノ ニット メンズ"
+      - "ジバンシィ ニット メンズ"
+      - "バーバリー カシミヤ ニット メンズ"
+      - "バリー ニット メンズ"
+      - "カナーリ ニット"
+      - "トムジェームス カシミヤ"
+      - "パープルレーベル カシミヤ ニット"
+      - "マッシモドゥッティ カシミヤ"
+      - "エヌピール カシミヤ"
+      - "ウィリアムロッキー ニット"
+      - "ニーマンマーカス カシミヤ"
+      - "バーニーズ カシミヤ ニット"
+      - "ビキューナ ニット"
+      - "シルクカシミヤ ニット"
+      - "カシミヤ100% ニット イタリア製 メンズ"
+      - "カシミヤ100% ニット スコットランド製"
+
+  # ---------------- 外套（男士大衣） ----------------
+  - name: coat
+    label: 外套
+    emoji: "🧥"
+    price_max: 40000
+    deal: {top: 20000, other: 12000}
+    fake_suspect_below: 20000
+    size:
+      shoulder: [48, 52]          # 硬性
+      chest: [59, 65]             # 硬性（胸囲会自动 ÷2）
+      sleeve: [63, 70]            # 软性
+      length: null                # 软性：不限范围，只显示
+      label_sizes_ok: ["54", "56", "XL", "XXL"]
+      label_mismatch_max_small: 46
+    material:
+      rule: coat                  # 羊绒/骆马毛/驼毛/羊毛≥90%（只看表地，忽略里地）；羊毛需 A/A_lux/B 品牌或点名面料厂
+      max_synthetic_pct: 5
+      min_cashmere_pct: 30
+      min_wool_pct: 90
+      mills:                      # 「XX生地」只表示面料来源，不算品牌；邮件里显示「面料：XX」
+        Loro Piana: "ロロ\\s*・?\\s*ピアーナ\\s*(?:社?製?の?)生地|loro\\s*piana\\s*(?:fabric|cloth)"
+        Zegna: "ゼニア\\s*(?:社?製?の?)生地|zegna\\s*(?:fabric|cloth)"
+        "Super 1xx's": "super\\s*1[0-9]0|スーパー\\s*1[0-9]0"
+        Vitale Barberis Canonico: "vitale\\s*barberis|ヴィターレ\\s*バルベリス|バルベリス"
+        Holland & Sherry: "holland\\s*(?:&|and)?\\s*sherry|ホランド\\s*(?:&|アンド)?\\s*シェリー"
+        Dormeuil: "dormeuil|ドーメル"
+        Piacenza: "piacenza|ピアチェンツァ"
+        Colombo: "colombo|コロンボ"
+    style:
+      include: "コート|coat|チェスター|ステンカラー|バルマカーン|ダッフル|duffle"
+      exclude:
+        羽绒: "ダウン|(?<![a-z])down(?![a-z])"
+        风衣: "トレンチ|trench"
+        雨衣: "レインコート|rain\\s*coat"
+        摩德: "モッズ|(?<![a-z])mods?(?![a-z])"
+        夹克: "ジャケット|jacket|ブルゾン|blouson"
+        马甲: "ベスト(?!セラー|コンディション|状態|な|に)|vest|ジレ|gilet"
+      kinds:
+        ピーコート: "ピー\\s*コート|pea\\s*coat"
+        ダッフル: "ダッフル|duffle"
+        チェスター: "チェスター|chester"
+        ステンカラー: "ステンカラー|ステンカラ|soutien"
+        バルマカーン: "バルマカーン|balmacaan"
+        ポロコート: "ポロ\\s*コート|polo\\s*coat"
+        ラップコート: "ラップ\\s*コート|wrap\\s*coat"
+        ダブルコート: "ダブル|double"
+        シングルコート: "シングル|single"
+      default_kind: コート
+    material_hint: "カシミ[ヤア]|cashmere|ビキューナ|vicu|キャメル|camel|生地|fabric|super|スーパー"
+    queries:
+      - "ロロピアーナ コート"
+      - "ブルネロクチネリ コート"
+      - "ゼニア コート"
+      - "コロンボ コート"
+      - "キートン コート"
+      - "ブリオーニ コート"
+      - "マーロ コート"
+      - "グランサッソ コート"
+      - "ピアチェンツァ コート"
+      - "アニオナ コート"
+      - "エルメス コート メンズ"
+      - "トムフォード コート"
+      - "プラダ コート メンズ"
+      - "ジョンストンズ コート"
+      - "ジョルジオアルマーニ コート"
+      - "ディオールオム コート"
+      - "グッチ コート メンズ"
+      - "ルイヴィトン コート メンズ"
+      - "サンローラン コート メンズ"
+      - "ボッテガ コート メンズ"
+      - "ベルルッティ コート"
+      - "セリーヌ コート メンズ"
+      - "フェンディ コート メンズ"
+      - "ヴァレンティノ コート メンズ"
+      - "ジバンシィ コート メンズ"
+      - "バーバリー コート メンズ"
+      - "カナーリ コート"
+      - "カシミヤ100% コート メンズ"
+      - "ロロピアーナ生地 コート"
+      - "ゼニア生地 コート"
+      - "ビキューナ コート"
+
+# 女装 / 童装（标题或分类含这些就排除，所有品类通用）
+not_mens: "レディース|レディス|ウィメンズ|ウイメンズ|women|womens|ladies|lady'?s|婦人|キッズ|子供|子ども|こども|ジュニア|\\bkids?\\b|\\bboys?\\b|\\bgirls?\\b"
+
+# ---------- 二手状态 ----------
+condition:
+  # 可接受的最差状态（平台统一等级）：
+  #   新品、未使用 / 未使用に近い / 目立った傷や汚れなし / やや傷や汚れあり / 傷や汚れあり / 全体的に状態が悪い
+  worst_allowed: "目立った傷や汚れなし"
+
+# ---------- 「特别稀有」→ 立即提醒 ----------
+rare:
+  # 标题或正文里出现这些（正则，不区分大小写）就算稀有
+  keywords:
+    - "ビキューナ|ヴィキューナ|ビクーニャ|vicu[nñ]a|vigogna"
+    - "(?<![a-z])wish(?![a-z])|ウィッシュ"
+    - "baby\\s*cashmere|ベビー\\s*カシミ[ヤア]"
+    - "trofeo\\s*cashmere|トロフェオ\\s*カシミ[ヤア]|cashco|カシコ"
+    - "zegna\\s*couture|ゼニア\\s*クチュール"
+  # 这些品牌 + 丝羊绒 也算稀有
+  # （Cruciani 丝羊绒在雅虎上很常见，不算稀有）
+  brands_with_silk_cashmere: ["Kiton", "Loro Piana", "Brunello Cucinelli"]
+
+# ---------- 2.5 颜色（正则） ----------
+color:
+  priority:
+    - "ダーク\\s*ネイビー|ネイビー|紺|ミッドナイト|navy|midnight|ブルーネイビー"
+    - "チャコール|ダーク\\s*グレー|濃\\s*グレー|グレー\\s*濃|charcoal|dark\\s*gr[ae]y|anthracite|アンスラサイト"
+    - "ダーク\\s*ブラウン|焦げ?茶|こげ茶|チョコ|エスプレッソ|モカ|dark\\s*brown|espresso|chocolate"
+    - "ブラック|(?<!真)黒(?!タグ)|black|nero"
+  acceptable:
+    - "グレー|グレイ|gr[ae]y|灰"
+    - "キャメル|camel|ベージュ|beige|トープ|taupe|ブラウン|茶|brown"
+    - "オリーブ|olive|カーキ|khaki|モスグリーン|ダークグリーン|グリーン|green"
+    - "ボルドー|ワイン|バーガンディ|burgundy|bordeaux"
+    - "ブルー|blue|インディゴ|ネイビー"
+    - "オフホワイト|アイボリー|クリーム|エクリュ|ホワイト|白|white|ivory|ecru|オートミール|oatmeal"
+  exclude:
+    - "ピンク|pink|ローズ|イエロー|黄色|yellow|マスタード|オレンジ|orange|蛍光|ネオン|neon|ライム|lime|ターコイズ|turquoise|ビビッド|vivid|レッド|真っ赤|(?<![a-z])red(?![a-z])|ラベンダー|パープル|purple|ミント"
+  exclude_patterns:
+    - "(?<!細)(?<!ピン)(?<!ナロー)ボーダー|太ボーダー|ストライプ柄|総柄|千鳥|チェック柄|幾何学|ノルディック|フェアアイル|アーガイル|argyle|jacquard|ジャカード|ジャガード|インターシャ|intarsia"
+    - "ビッグロゴ|デカロゴ|大きいロゴ|ロゴ総柄|ロゴ入り総柄|モノグラム|monogram|GG柄|big\\s*logo|ロゴニット"
+    - "ダメージ加工|クラッシュ|穴あき加工|distressed|destroyed|ヴィンテージ加工"
+
+# ---------- 4. 品牌 ----------
+brands:
+  A:
+    - {name: "Loro Piana", aliases: ["ロロピアーナ", "ロロ・ピアーナ", "ロロピアナ", "LoroPiana", "Loro Piano"]}
+    - {name: "Brunello Cucinelli", aliases: ["ブルネロクチネリ", "ブルネロ・クチネリ", "ブルネロ クチネリ", "クチネリ", "Cucinelli", "Brunello Cuccinelli"]}
+    - {name: "Ermenegildo Zegna", aliases: ["エルメネジルドゼニア", "エルメネジルド・ゼニア", "ゼニア", "ゼニヤ", "Zegna", "Zegna Couture", "ゼニアクチュール"]}
+    - {name: "Colombo", aliases: ["コロンボ", "COLOMBO"]}
+    - {name: "Kiton", aliases: ["キートン", "キトン", "KITON"]}
+    - {name: "Brioni", aliases: ["ブリオーニ", "ブリオー二", "BRIONI"]}
+    - {name: "Malo", aliases: ["マーロ", "MALO"]}
+    - {name: "Cruciani", aliases: ["クルチアーニ", "クルチャーニ", "クルチアニ", "CRUCIANI"]}
+    - {name: "Fedeli", aliases: ["フェデーリ", "フェデリ", "FEDELI"]}
+    - {name: "Gran Sasso", aliases: ["グランサッソ", "グランサッソー", "GRAN SASSO", "Gransasso"]}
+    - {name: "Piacenza", aliases: ["ピアチェンツァ", "Piacenza 1733"]}
+    - {name: "Agnona", aliases: ["アニオナ", "アニョーナ", "AGNONA"]}
+    - {name: "Hermès", aliases: ["エルメス", "Hermes", "HERMÈS"]}
+    - {name: "Tom Ford", aliases: ["トムフォード", "トム・フォード", "TOMFORD"]}
+    - {name: "Prada", aliases: ["プラダ", "PRADA"]}
+    - {name: "Ballantyne", aliases: ["バランタイン", "BALLANTYNE"]}
+    - {name: "Johnstons", aliases: ["ジョンストンズ", "ジョンストン", "Johnstons of Elgin"]}
+    - {name: "John Smedley", aliases: ["ジョンスメドレー", "ジョン・スメドレー", "スメドレー", "Smedley"]}
+    - {name: "Drumohr", aliases: ["ドルモア", "ドルモワ", "DRUMOHR"]}
+    - {name: "Pringle of Scotland", aliases: ["プリングル", "Pringle"]}
+  A_lux:
+    - {name: "Giorgio Armani", aliases: ["ジョルジオアルマーニ", "ジョルジオ・アルマーニ", "ジョルジオ アルマーニ", "GIORGIO ARMANI", "アルマーニ 黒タグ", "Armani Black Label"]}
+    - {name: "Dior", aliases: ["ディオールオム", "ディオール・オム", "ディオール", "Dior Homme", "DIOR"]}
+    - {name: "Gucci", aliases: ["グッチ", "GUCCI"]}
+    - {name: "Louis Vuitton", aliases: ["ルイヴィトン", "ルイ・ヴィトン", "ヴィトン", "Vuitton"]}
+    - {name: "Saint Laurent", aliases: ["サンローラン", "イヴサンローラン", "Yves Saint Laurent", "YSL"]}
+    - {name: "Bottega Veneta", aliases: ["ボッテガヴェネタ", "ボッテガ・ヴェネタ", "ボッテガ", "Bottega"]}
+    - {name: "Berluti", aliases: ["ベルルッティ", "BERLUTI"]}
+    - {name: "Celine", aliases: ["セリーヌ", "CELINE", "Céline"]}
+    - {name: "Fendi", aliases: ["フェンディ", "FENDI"]}
+    - {name: "Valentino", aliases: ["ヴァレンティノ", "バレンティノ", "ヴァレンチノ", "バレンチノ", "VALENTINO"]}
+    - {name: "Givenchy", aliases: ["ジバンシィ", "ジバンシー", "ジバンシイ", "GIVENCHY"]}
+    - {name: "Burberry", aliases: ["バーバリー", "バーバリ", "BURBERRY"]}
+    - {name: "Bally", aliases: ["バリー", "BALLY"]}
+    - {name: "Canali", aliases: ["カナーリ", "カナリ", "CANALI"]}
+  B:
+    - {name: "Emporio Armani", aliases: ["エンポリオアルマーニ", "エンポリオ・アルマーニ", "エンポリオ", "EMPORIO ARMANI"]}
+    - {name: "Armani (系列不明)", aliases: ["アルマーニ", "ARMANI", "アルマーニコレツィオーニ", "Armani Collezioni"]}
+    - {name: "Z Zegna", aliases: ["Zゼニア", "ジーゼニア", "Z ZEGNA", "Z-Zegna"]}
+    - {name: "Tom James", aliases: ["トムジェームス", "トムジェームズ", "TOM JAMES"]}
+    - {name: "Ralph Lauren Purple Label", aliases: ["パープルレーベル", "Purple Label", "ラルフローレン パープルレーベル"]}
+    - {name: "Massimo Dutti", aliases: ["マッシモドゥッティ", "マッシモ・ドゥッティ", "MASSIMO DUTTI"]}
+    - {name: "N.Peal", aliases: ["エヌピール", "N.PEAL", "NPeal", "N Peal"]}
+    - {name: "William Lockie", aliases: ["ウィリアムロッキー", "ウイリアムロッキー", "WILLIAM LOCKIE"]}
+    - {name: "Neiman Marcus", aliases: ["ニーマンマーカス", "ニーマン・マーカス", "NEIMAN MARCUS"]}
+    - {name: "Barneys New York", aliases: ["バーニーズニューヨーク", "バーニーズ", "BARNEYS"]}
+
+# 「其他」品牌：明确 100% 羊绒／丝羊绒 + 以下产地 才通知
+other_brand_origin: "イタリア製|made\\s*in\\s*italy|イタリア産|スコットランド製|made\\s*in\\s*scotland|スコットランド産"
+
+# ---------- 抓取节奏（礼貌爬取，只读） ----------
+fetch:
+  delay_seconds: [3.0, 6.0]       # 同一平台两次请求之间随机等待
+  detail_cache_hours: 24
+  block_cooldown_hours: 12        # 遇到 403/429/验证码后，该平台暂停多久（不绕过）
+  max_details_per_platform: 80    # 每个平台每轮最多进入多少个详情页
+  user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+  timeout_seconds: 30
+
+platforms:
+  yahoo_auction: true
+  mercari: true
+  paypay: true
+  rakuma: true
+
+# ---------- 通知 ----------
+schedule:
+  # 扫描频率在 .github/workflows/watch.yml 的 cron 里（每小时）
+  digest_hour: 22           # 每天 22:00（日本时间）后第一轮发当天汇总
+  quiet_hours: [23, 8]      # 日本时间 23:00–8:00 不发即时提醒，攒到 8 点后
+  ending_reminder_hours: 3  # 雅虎拍卖「符合」商品结束前 N 小时提醒
+  price_drop_pct: 10
+
+notify:
+  # RESEND_API_KEY / NOTIFY_TO 放在 GitHub 仓库的 Secrets 里，不写在这里
+  subject_prefix: "[监视]"

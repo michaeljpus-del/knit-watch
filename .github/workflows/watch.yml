@@ -1,0 +1,32 @@
+name: watch
+on:
+  schedule:
+    - cron: "7 * * * *"   # 每小时第 7 分钟（UTC，避开整点拥堵）
+  workflow_dispatch: {}   # 可在 Actions 页面手动运行
+concurrency: { group: watch, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true }
+      - name: 恢复数据库（去重/降价/已通知记录）
+        uses: actions/cache/restore@v4
+        with: { path: data, key: db-${{ github.run_id }}, restore-keys: db- }
+      - name: 扫描
+        run: uv run python main.py scan
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+          NOTIFY_FROM: "Knit Watch <onboarding@resend.dev>"
+      - name: 保存数据库
+        if: always()
+        uses: actions/cache/save@v4
+        with: { path: data, key: db-${{ github.run_id }} }
+      - name: 上传日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: logs, path: logs, retention-days: 7 }
