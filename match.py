@@ -205,7 +205,13 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
         br and br.name in cfg["rare"]["brands_with_silk_cashmere"] and mv.label == "丝羊绒")
     # ---- 重点关注：指定品牌 + 尺寸/颜色/面料全符合（verdict=match）+ 价格 ≤ 上限 → 立即提醒 ----
     fp = min(p for p in (price, it.buy_now) if p) if (price or it.buy_now) else None
-    for f in cfg.get("focus", []):
-        if ev.verdict == "match" and br and br.name == f["brand"] and fp is not None and fp <= f["price_max"] and f.get("cat", cat["name"]) == cat["name"]:
-            ev.focus = f.get("label", f["brand"])
+    for f in cfg.get("focus", []):  # 每条：可选 brand / kinds（款式）/ length（衣长范围）/ color（颜色正则）/ price_max / cat
+        ok = (ev.verdict == "match" and f.get("cat", cat["name"]) == cat["name"]
+              and (not f.get("brand") or (br and br.name == f["brand"]))
+              and (not f.get("kinds") or ev.style in f["kinds"])
+              and (not f.get("length") or _in(sz.length, f["length"]))
+              and (not f.get("color") or bool(ev.color and re.search(f["color"], ev.color, I)))
+              and (not f.get("price_max") or (fp is not None and fp <= f["price_max"])))
+        if ok and not ev.focus:
+            ev.focus = f.get("label") or f.get("brand", "")
     return ev

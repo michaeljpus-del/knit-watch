@@ -237,6 +237,11 @@ condition:
 # ---------- 「重点关注」→ 尺寸、颜色、面料全符合且不超价时，立即单独提醒（排在邮件最前） ----------
 focus:
   - {brand: "Cruciani", price_max: 20000, label: "CRUCIANI", cat: knit}
+  - label: "夹克 衣长69–72"         # 羊毛/羊绒（面料规则已保证）+ 藏青/深灰/黑 + 衣长 69–72 的短夹克
+    cat: coat
+    kinds: [ブルゾン, ショートジャケット, テーラード]
+    length: [69, 72]
+    color: "ネイビー|紺|ミッドナイト|navy|midnight|チャコール|ダーク\\s*グレー|濃\\s*グレー|グレー\\s*濃|charcoal|dark\\s*gr[ae]y|anthracite|アンスラサイト|ブラック|黒|black|nero"
 
 # ---------- 「特别稀有」→ 立即提醒 ----------
 rare:

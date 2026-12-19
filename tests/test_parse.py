@@ -515,3 +515,14 @@ def test_coat_category_takes_short_jackets_first():
     import notify
     rows = [{"price": 30000, "ev": {"focus": "", "short": False, "color_priority": True}}, {"price": 35000, "ev": {"focus": "", "short": True, "color_priority": False}}]
     assert sorted(rows, key=notify.sort_key)[0]["ev"]["short"]
+
+
+def test_jacket_focus_length_and_color():
+    d = "肩幅 49cm / 身幅 60cm / 袖丈 65cm / 着丈 70cm\n表地 カシミヤ100%"
+    ev = _yahoo("f1", "ロロピアーナ カシミヤ ジャケット ネイビー", d, price=30000, cat=COAT)
+    assert ev.focus == "夹克 衣长69–72" and ev.instant and ev.short
+    assert _yahoo("f2", "ロロピアーナ カシミヤ ジャケット ネイビー", d.replace("着丈 70", "着丈 78"), price=30000, cat=COAT).focus == ""
+    assert _yahoo("f3", "ロロピアーナ カシミヤ ジャケット キャメル", d, price=30000, cat=COAT).focus == ""
+    assert _yahoo("f4", "ロロピアーナ カシミヤ ジャケット グレー", d, price=30000, cat=COAT).focus == ""        # 浅灰不算
+    assert _yahoo("f5", "ロロピアーナ カシミヤ ジャケット チャコール", d, price=30000, cat=COAT).focus
+    assert _yahoo("f6", "ロロピアーナ カシミヤ チェスターコート 黒", d, price=30000, cat=COAT).focus == ""  # 大衣款不算
