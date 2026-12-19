@@ -526,3 +526,13 @@ def test_jacket_focus_length_and_color():
     assert _yahoo("f4", "ロロピアーナ カシミヤ ジャケット グレー", d, price=30000, cat=COAT).focus == ""        # 浅灰不算
     assert _yahoo("f5", "ロロピアーナ カシミヤ ジャケット チャコール", d, price=30000, cat=COAT).focus
     assert _yahoo("f6", "ロロピアーナ カシミヤ チェスターコート 黒", d, price=30000, cat=COAT).focus == ""  # 大衣款不算
+
+
+def test_no_tailored_jackets():
+    d = "肩幅 49cm / 身幅 60cm / 袖丈 65cm / 着丈 70cm\n表地 カシミヤ100%"
+    for t in ("ロロピアーナ カシミヤ テーラードジャケット ネイビー", "ゼニア カシミヤ ジャケット 2B ネイビー", "ゼニア生地 ジャケット AB7 紺"):
+        assert any("西装夹克" in r for r in _yahoo("t", t, d, price=30000, cat=COAT).reject), t
+    ev = _yahoo("t4", "ロロピアーナ カシミヤ ジャケット ネイビー", d + "\nノッチドラペル 2つボタン 背抜き", price=30000, cat=COAT)
+    assert any("西装夹克（正文）" in r for r in ev.reject)
+    assert _yahoo("t5", "ロロピアーナ カシミヤ ブルゾン ネイビー", d, price=30000, cat=COAT).verdict == "match"
+    assert _yahoo("t6", "ロロピアーナ カシミヤ ピークドラペル チェスターコート ネイビー", d.replace("着丈 70", "着丈 105"), price=30000, cat=COAT).verdict == "match"

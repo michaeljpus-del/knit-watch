@@ -84,6 +84,8 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
     # ---- 款式 ----
     sv = P.detect_style(it.title, it.catg, cat["style"], cfg["not_mens"])
     ev.style = sv.kind
+    if (dx := cat["style"].get("desc_exclude")) and sv.ok and sv.kind in dx["kinds"] and re.search(dx["pattern"], P.normalize(it.desc), I):
+        sv = P.Style(False, reason=dx["reason"])
     if not sv.ok:
         reject.append(f"款式：{sv.reason}")
 

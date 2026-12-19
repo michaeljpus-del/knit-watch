@@ -335,7 +335,7 @@ def detect_style(title: str, category: str, cfg: dict, not_mens: str = "") -> St
     if not_mens and (m := re.search(not_mens, tc, I)):
         return Style(False, reason=f"女装/童装：{m.group(0)}")
     for name, pat in cfg["exclude"].items():
-        if re.search(pat, tt, I):
+        if re.search(pat, tc if name in cfg.get("exclude_in_category", []) else tt, I):
             return Style(False, reason=name)
     if not re.search(cfg["include"], tc, I):
         return Style(False, reason="款式不符")
