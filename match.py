@@ -33,6 +33,7 @@ class Eval:
     deal: bool = False
     rare: bool = False
     vicuna: bool = False
+    short: bool = False             # 短款外套（夹克/布鲁森/短大衣，或衣长 ≤ short_max_length）
     focus: str = ""                # 「重点关注」命中时 = 标签（如 CRUCIANI），立即单独提醒
 
     @property
@@ -168,6 +169,9 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
         confirm.append("无实测")
     else:
         reject.append(f"无实测（标签 {ls or '不明'}）" + ("" if tier in TOP else "，非A档"))
+    if sk := cat["style"].get("short_kinds"):
+        mx = cat["style"].get("short_max_length", 80)
+        ev.short = (sz.length is not None and sz.length <= mx) or (ev.style in sk and not (sz.length and sz.length > mx + 10))
     for k, name in (("sleeve", "袖长"), ("length", "衣长")):  # 软条件：只标注
         v = getattr(sz, k)
         if v is not None and S.get(k) and not _in(v, S[k]):

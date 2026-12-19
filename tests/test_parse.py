@@ -401,7 +401,7 @@ def test_coat_mill_fabric_not_brand():
     ("ブリオーニ バルマカーンコート", True, "バルマカーン"), ("ロロピアーナ ピーコート", True, "ピーコート"),
     ("ゼニア ダブル コート", True, "ダブルコート"), ("ロロピアーナ カシミヤ コート", True, "コート"),
     ("ロロピアーナ ダウンコート", False, ""), ("バーバリー トレンチコート", False, ""), ("ゼニア レインコート", False, ""),
-    ("ロロピアーナ モッズコート", False, ""), ("ブリオーニ ジャケット", False, ""), ("ゼニア カシミヤ ベスト", False, ""),
+    ("ロロピアーナ モッズコート", False, ""), ("ブリオーニ ジャケット", True, "ショートジャケット"), ("ゼニア ブルゾン", True, "ブルゾン"), ("キートン スーツ ジャケット", False, ""), ("ゼニア カシミヤ ベスト", False, ""),
     ("ロロピアーナ レディース コート", False, ""), ("ロロピアーナ キッズ コート", False, ""),
 ])
 def test_coat_style(title, ok, kind):
@@ -501,3 +501,17 @@ def test_cruciani_focus():
 def test_dotted_separator_mercari_template():
     s = P.parse_sizes("サイズ:54 / 肩幅···44cm / 身幅···52cm / 袖丈･･･62cm / 着丈…70cm")
     assert (s.shoulder, s.chest, s.sleeve, s.length) == (44, 52, 62, 70)
+
+
+def test_coat_category_takes_short_jackets_first():
+    d = "肩幅 49cm / 身幅 60cm / 袖丈 65cm / 着丈 68cm\n表地 カシミヤ100% イタリア製"
+    ev = _yahoo("j1", "ロロピアーナ カシミヤ100% ブルゾン ネイビー メンズ", d, price=30000, cat=COAT)
+    assert ev.verdict == "match" and ev.style == "ブルゾン" and ev.short
+    ev = _yahoo("j2", "ロロピアーナ カシミヤ ジャケット ネイビー メンズ", d, price=30000, cat=COAT)
+    assert ev.verdict == "match" and ev.short
+    ev = _yahoo("j3", "ロロピアーナ カシミヤ チェスターコート ネイビー", d.replace("着丈 68", "着丈 105"), price=30000, cat=COAT)
+    assert ev.verdict == "match" and not ev.short
+    assert _yahoo("j4", "ロロピアーナ カシミヤ スーツ ネイビー", d, price=30000, cat=COAT).verdict == "reject"   # 西装套装不要
+    import notify
+    rows = [{"price": 30000, "ev": {"focus": "", "short": False, "color_priority": True}}, {"price": 35000, "ev": {"focus": "", "short": True, "color_priority": False}}]
+    assert sorted(rows, key=notify.sort_key)[0]["ev"]["short"]

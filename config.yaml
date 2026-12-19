@@ -134,15 +134,22 @@ categories:
         Piacenza: "piacenza|ピアチェンツァ"
         Colombo: "colombo|コロンボ"
     style:
-      include: "コート|coat|チェスター|ステンカラー|バルマカーン|ダッフル|duffle"
+      include: "コート|coat|チェスター|ステンカラー|バルマカーン|ダッフル|duffle|ジャケット|jacket|ブルゾン|blouson|ハリントン|harrington|スイングトップ|ボンバー|bomber|ジャンパー"
       exclude:
         羽绒: "ダウン|(?<![a-z])down(?![a-z])"
         风衣: "トレンチ|trench"
         雨衣: "レインコート|rain\\s*coat"
         摩德: "モッズ|(?<![a-z])mods?(?![a-z])"
-        夹克: "ジャケット|jacket|ブルゾン|blouson"
+        西装套装: "スーツ|セットアップ|上下|suit(?!e)|スラックス|ベスト付"
+        皮革: "レザー|leather|ムートン|スエード|suede|ラムスキン|ゴートスキン"
         马甲: "ベスト(?!セラー|コンディション|状態|な|に)|vest|ジレ|gilet"
+      short_kinds: [ブルゾン, ショートジャケット, テーラード, ピーコート, ショートコート]   # 短款 → 邮件里排在前面
+      short_max_length: 80        # 衣长 ≤ 此值也算短款
       kinds:
+        ブルゾン: "ブルゾン|blouson|ハリントン|harrington|スイングトップ|ボンバー|bomber|ジャンパー|ma-?1"
+        テーラード: "テーラード|tailored|ブレザー|blazer|紺ブレ|スポーツ\\s*コート|sport\\s*coat|ジャケット.*[2３3]\\s*(?:つ|B)|段返り"
+        ショートジャケット: "ジャケット|jacket|シャツジャケット|cpo|オーバーシャツ"
+        ショートコート: "ショート\\s*コート|short\\s*coat|ハーフ\\s*コート|ハーフコート|カーコート|car\\s*coat"
         ピーコート: "ピー\\s*コート|pea\\s*coat"
         ダッフル: "ダッフル|duffle"
         チェスター: "チェスター|chester"
@@ -186,6 +193,36 @@ categories:
       - "ロロピアーナ生地 コート"
       - "ゼニア生地 コート"
       - "ビキューナ コート"
+      - "カシミヤ ブルゾン メンズ"
+      - "カシミヤ100% ブルゾン"
+      - "カシミヤ ジャケット メンズ"
+      - "カシミヤ100% ジャケット メンズ"
+      - "カシミヤ ショートコート メンズ"
+      - "カシミヤ ハーフコート メンズ"
+      - "カシミヤ ハリントン"
+      - "カシミヤ スイングトップ"
+      - "ロロピアーナ ブルゾン"
+      - "ロロピアーナ ジャケット カシミヤ"
+      - "ブルネロクチネリ ブルゾン"
+      - "ブルネロクチネリ ジャケット カシミヤ"
+      - "ゼニア ブルゾン"
+      - "ゼニア ジャケット カシミヤ"
+      - "キートン ジャケット"
+      - "ブリオーニ ジャケット"
+      - "エルメス ブルゾン"
+      - "トムフォード ジャケット カシミヤ"
+      - "マーロ ブルゾン"
+      - "アルマーニ ジャケット カシミヤ"
+      - "イザイア ジャケット"
+      - "アットリーニ ジャケット"
+      - "カルーゾ ジャケット カシミヤ"
+      - "ベルベスト ジャケット"
+      - "ボリオリ ジャケット カシミヤ"
+      - "ラルディーニ ジャケット カシミヤ"
+      - "タリアトーレ ジャケット カシミヤ"
+      - "コルネリアーニ ジャケット カシミヤ"
+      - "ロロピアーナ生地 ジャケット"
+      - "ゼニア生地 ジャケット"
 
 # 女装 / 童装（标题或分类含这些就排除，所有品类通用）
 not_mens: "レリアン|leilian|自由区|23区|組曲|ICB|ナラカミーチェ|マックスマーラ|max\\s*mara|レディース|レディス|ウィメンズ|ウイメンズ|women|womens|ladies|lady'?s|婦人|キッズ|子供|子ども|こども|ジュニア|\\bkids?\\b|\\bboys?\\b|\\bgirls?\\b"
@@ -283,6 +320,15 @@ brands:
     - {name: "William Lockie", aliases: ["ウィリアムロッキー", "ウイリアムロッキー", "WILLIAM LOCKIE"]}
     - {name: "Neiman Marcus", aliases: ["ニーマンマーカス", "ニーマン・マーカス", "NEIMAN MARCUS"]}
     - {name: "Barneys New York", aliases: ["バーニーズニューヨーク", "バーニーズ", "BARNEYS"]}
+    # 夹克/西装外套常见的意大利裁缝牌
+    - {name: "Isaia", aliases: ["イザイア", "ISAIA"]}
+    - {name: "Cesare Attolini", aliases: ["チェーザレアットリーニ", "アットリーニ", "ATTOLINI"]}
+    - {name: "Caruso", aliases: ["カルーゾ", "CARUSO"]}
+    - {name: "Belvest", aliases: ["ベルベスト", "BELVEST"]}
+    - {name: "Boglioli", aliases: ["ボリオリ", "BOGLIOLI"]}
+    - {name: "Lardini", aliases: ["ラルディーニ", "LARDINI"]}
+    - {name: "Tagliatore", aliases: ["タリアトーレ", "TAGLIATORE"]}
+    - {name: "Corneliani", aliases: ["コルネリアーニ", "CORNELIANI"]}
 
 # 「其他」品牌：明确 100% 羊绒／丝羊绒 + 以下产地 才通知
 other_brand_origin: "イタリア製|made\\s*in\\s*italy|イタリア産|スコットランド製|made\\s*in\\s*scotland|スコットランド産"

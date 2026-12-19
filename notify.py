@@ -22,6 +22,7 @@ def format_item(info: dict, now: datetime, label: str, kind: str = "new", extra:
     star = " ★" if ev["color_priority"] else ""
     head = f"✅ 符合{star}" if ev["verdict"] == "match" else f"❓ 要确认（{'／'.join(ev['confirm'])}）{star}"
     tags = [f"🎯 重点：{ev['focus']}"] if ev.get("focus") else []
+    tags += ["🔸短款"] if ev.get("short") else []
     tags += ["🦙 骆马毛"] if ev["vicuna"] else ["💎 稀有"] if ev["rare"] else []
     tags += ["💰 特别划算"] * ev["deal"]
     tags += [f"📉 降价 {_yen(extra.get('old'))}→{_yen(extra.get('new'))}"] * (kind == "drop")
@@ -48,7 +49,7 @@ def format_item(info: dict, now: datetime, label: str, kind: str = "new", extra:
 
 
 def sort_key(info: dict):
-    return (0 if info["ev"].get("focus") else 1, 0 if info["ev"]["color_priority"] else 1, info["price"] or 10**9)
+    return (0 if info["ev"].get("focus") else 1, 0 if info["ev"].get("short") else 1, 0 if info["ev"]["color_priority"] else 1, info["price"] or 10**9)
 
 
 def build_message(sections: list[tuple[str, list[str]]], footer: str = "") -> tuple[str, str]:
