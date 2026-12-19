@@ -1,0 +1,19 @@
+2026-12-19 11:32:02,946 WARNING [paypay] 搜索「トムジェームス カシミヤ」失败：'NoneType' object has no attribute 'next_data'
+2026-12-19 11:32:06,861 WARNING [paypay] 搜索「ロロピアーナ ストームシステム ブルゾン」失败：'NoneType' object has no attribute 'next_data'
+2026-12-19 11:32:23,383 WARNING [paypay] 搜索「ロロピアーナ ボンバー」失败：'NoneType' object has no attribute 'next_data'
+2026-12-19 11:32:43,393 WARNING [paypay] 搜索「ゼニア カシミヤ ジップ」失败：'NoneType' object has no attribute 'next_data'
+2026-12-19 11:34:23,870 WARNING [paypay] 搜索「ブルネロクチネリ カシミヤ ジップ」失败：'NoneType' object has no attribute 'next_data'
+2026-12-19 11:35:51,245 WARNING [paypay] 搜索「ブルネロクチネリ ボンバー」失败：'NoneType' object has no attribute 'next_data'
+2026-12-19 11:38:15,516 WARNING [paypay] 搜索「ゼニア ボンバー」失败：'NoneType' object has no attribute 'next_data'
+2026-12-19 11:40:05,575 INFO [rakuma] 123 个查询，3757 个不重复商品
+2026-12-19 11:40:14,851 INFO [mercari] 123 个查询，6917 个不重复商品
+2026-12-19 11:40:18,725 INFO [paypay] 123 个查询，3433 个不重复商品
+2026-12-19 11:40:26,012 INFO [yahoo_auction] 123 个查询，4545 个不重复商品
+2026-12-19 11:41:02,055 INFO [paypay] 共请求 133 次（详情页 10）
+2026-12-19 11:41:22,783 INFO [yahoo_auction] 共请求 136 次（详情页 13）
+2026-12-19 11:41:46,323 INFO 新：mercari LOUIS VUITTON ルイヴィトン ゴム引き ステンカラーコート ダミエ ¥38500
+2026-12-19 11:43:23,851 INFO 新：mercari 90's ITALY製 カシミア×シルク ニットポロ 珍カラー ¥16380
+2026-12-19 11:43:42,534 INFO [rakuma] 共请求 171 次（详情页 48）
+2026-12-19 11:46:11,907 INFO [mercari] 共请求 203 次（详情页 80）
+2026-12-19 11:46:11,920 INFO 4 个拍卖已结束，标记 closed
+2026-12-19 11:46:11,991 INFO 邮件已发送：[监视] 即时：羊绒衫 符合 1／要确认 0｜外套 符合 0／要确认 0｜⏰即将结束 1
