@@ -174,6 +174,8 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
     if sk := cat["style"].get("short_kinds"):
         mx = cat["style"].get("short_max_length", 80)
         ev.short = (sz.length is not None and sz.length <= mx) or (ev.style in sk and not (sz.length and sz.length > mx + 10))
+        if ev.short and ev.style in cat["style"].get("short_reject_kinds", []):
+            reject.append(f"款式：短款西装版型（{ev.style}）")
     for k, name in (("sleeve", "袖长"), ("length", "衣长")):  # 软条件：只标注
         v = getattr(sz, k)
         if v is not None and S.get(k) and not _in(v, S[k]):

@@ -398,7 +398,7 @@ def test_coat_mill_fabric_not_brand():
 
 @pytest.mark.parametrize("title,ok,kind", [
     ("ロロピアーナ チェスターコート", True, "チェスター"), ("ゼニア ステンカラーコート", True, "ステンカラー"),
-    ("ブリオーニ バルマカーンコート", True, "バルマカーン"), ("ロロピアーナ ピーコート", True, "ピーコート"),
+    ("ブリオーニ バルマカーンコート", True, "バルマカーン"), ("ロロピアーナ ピーコート", False, ""),
     ("ゼニア ダブル コート", True, "ダブルコート"), ("ロロピアーナ カシミヤ コート", True, "コート"),
     ("ロロピアーナ ダウンコート", False, ""), ("バーバリー トレンチコート", False, ""), ("ゼニア レインコート", False, ""),
     ("ロロピアーナ モッズコート", False, ""), ("ブリオーニ ジャケット", True, "ショートジャケット"), ("ゼニア ブルゾン", True, "ブルゾン"), ("キートン スーツ ジャケット", False, ""), ("ブリオーニ カーディガン ニットジャケット", False, ""), ("ゼニア カシミヤ ベスト", False, ""),
@@ -533,6 +533,15 @@ def test_no_tailored_jackets():
     for t in ("ロロピアーナ カシミヤ テーラードジャケット ネイビー", "ゼニア カシミヤ ジャケット 2B ネイビー", "ゼニア生地 ジャケット AB7 紺"):
         assert any("西装夹克" in r for r in _yahoo("t", t, d, price=30000, cat=COAT).reject), t
     ev = _yahoo("t4", "ロロピアーナ カシミヤ ジャケット ネイビー", d + "\nノッチドラペル 2つボタン 背抜き", price=30000, cat=COAT)
-    assert any("西装夹克（正文）" in r for r in ev.reject)
+    assert any("西装版型（正文）" in r for r in ev.reject)
     assert _yahoo("t5", "ロロピアーナ カシミヤ ブルゾン ネイビー", d, price=30000, cat=COAT).verdict == "match"
     assert _yahoo("t6", "ロロピアーナ カシミヤ ピークドラペル チェスターコート ネイビー", d.replace("着丈 70", "着丈 105"), price=30000, cat=COAT).verdict == "match"
+
+
+def test_no_lapel_cut_short_coats():
+    d = "肩幅 50cm / 身幅 60cm / 袖丈 65cm / 着丈 78cm\n表地 カシミヤ100%"
+    assert any("P大衣" in r for r in _yahoo("p1", "ロロピアーナ カシミヤ Pコート ネイビー", d, price=30000, cat=COAT).reject)
+    assert any("短款西装版型" in r for r in _yahoo("p2", "ロロピアーナ カシミヤ チェスターコート ネイビー", d, price=30000, cat=COAT).reject)
+    assert any("西装版型（正文）" in r for r in _yahoo("p3", "ロロピアーナ カシミヤ ショートコート ネイビー", d + "\nダブルブレスト", price=30000, cat=COAT).reject)
+    assert _yahoo("p4", "ロロピアーナ カシミヤ チェスターコート ネイビー", d.replace("着丈 78", "着丈 100"), price=30000, cat=COAT).verdict == "match"   # 长款不动
+    assert _yahoo("p5", "ロロピアーナ カシミヤ ブルゾン ネイビー", d, price=30000, cat=COAT).verdict == "match"
