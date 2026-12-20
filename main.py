@@ -102,9 +102,13 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
                     continue
                 if row and row["closed"]:
                     continue
-                fresh = row and row["fetched_at"] and now - parse_dt(row["fetched_at"]) < timedelta(hours=cfg["fetch"]["detail_cache_hours"])
-                if fresh:
-                    cached = item_from_json(row["item_json"])  # 用缓存的详情，只刷新价格
+                fresh = row and row["fetched_at"] and row["item_json"] and now - parse_dt(row["fetched_at"]) < timedelta(hours=cfg["fetch"]["detail_cache_hours"])
+                try:
+                    cached = item_from_json(row["item_json"]) if fresh else None  # 用缓存的详情，只刷新价格
+                except (ValueError, TypeError, KeyError):
+                    log.warning("[%s] %s 缓存损坏，重新抓详情", platform, it.id)
+                    cached = None
+                if cached:
                     cached.price, cached.buy_now = it.price if it.price is not None else cached.price, it.buy_now or cached.buy_now
                     it, fetched = cached, row["fetched_at"]
                 elif details < cfg["fetch"]["max_details_per_platform"]:

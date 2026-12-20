@@ -109,3 +109,25 @@ def test_dry_run_writes_nothing(env, capsys):
     _scan(cfg, dry=True)
     assert sent == [] and not (root / "data" / "knitwatch.db").exists()
     assert "羊绒衫 · ✅ 符合（1）" in capsys.readouterr().out
+
+
+def test_db_threads_do_not_corrupt_reads(tmp_path):
+    """四个平台并行读写同一个连接：曾经因为在锁外 fetchall 而随机崩溃。"""
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    db = M.DB(tmp_path / "t.db")
+    blob = json.dumps({"x": "あ" * 2000}, ensure_ascii=False)
+
+    def work(p):
+        for i in range(300):
+            db.upsert({"platform": p, "id": str(i), "item_json": blob, "verdict": "reject"})
+            row = db.get(p, str(i))
+            assert json.loads(row["item_json"])["x"].startswith("あ")
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(work, ["a", "b", "c", "d"]))
+
+
+def test_item_from_json_bad_cache_is_refetched():
+    import pytest as _p
+    with _p.raises((ValueError, TypeError)):
+        M.item_from_json("")

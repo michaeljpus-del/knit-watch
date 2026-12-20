@@ -43,10 +43,11 @@ class DB:
         self.conn.executescript(SCHEMA)
 
     def q(self, sql: str, *args) -> list[sqlite3.Row]:
-        with LOCK:
+        with LOCK:  # 取结果也必须在锁里：结果是边读边取的，别的线程同时执行会读坏（曾导致 InterfaceError / 解码失败）
             cur = self.conn.execute(sql, args)
+            rows = cur.fetchall()
             self.conn.commit()
-        return cur.fetchall()
+        return rows
 
     def get(self, platform: str, id_: str):
         return next(iter(self.q("SELECT * FROM items WHERE platform=? AND id=?", platform, id_)), None)
@@ -68,8 +69,9 @@ class DB:
                       "AND end_time > ? AND end_time <= ? ORDER BY end_time", iso(now), iso(until))
 
     def close_ended(self, now: datetime) -> int:
-        n = self.conn.execute("UPDATE items SET closed=1 WHERE closed=0 AND end_time IS NOT NULL AND end_time <= ?", (iso(now),)).rowcount
-        self.conn.commit()
+        with LOCK:
+            n = self.conn.execute("UPDATE items SET closed=1 WHERE closed=0 AND end_time IS NOT NULL AND end_time <= ?", (iso(now),)).rowcount
+            self.conn.commit()
         return n
 
     def add_event(self, platform, item_id, kind: str, instant: bool, payload: dict, now: datetime) -> None:
@@ -80,8 +82,9 @@ class DB:
         return self.q("SELECT * FROM events WHERE sent_at IS NULL AND instant=? ORDER BY id", int(instant))
 
     def mark_sent(self, ids: list[int], now: datetime) -> None:
-        self.conn.executemany("UPDATE events SET sent_at=? WHERE id=?", [(iso(now), i) for i in ids])
-        self.conn.commit()
+        with LOCK:
+            self.conn.executemany("UPDATE events SET sent_at=? WHERE id=?", [(iso(now), i) for i in ids])
+            self.conn.commit()
 
     def sent_count(self, since: datetime, instant: bool) -> int:
         return len(self.q("SELECT 1 FROM events WHERE sent_at >= ? AND instant=? AND kind IN ('new','drop')", iso(since), int(instant)))
