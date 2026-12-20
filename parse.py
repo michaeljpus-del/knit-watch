@@ -334,14 +334,17 @@ def detect_style(title: str, category: str, cfg: dict, not_mens: str = "") -> St
     tt, tc = normalize(title), normalize(f"{title}\n{category}")
     if not_mens and (m := re.search(not_mens, tc, I)):
         return Style(False, reason=f"女装/童装：{m.group(0)}")
-    for name, pat in cfg["exclude"].items():
-        if re.search(pat, tc if name in cfg.get("exclude_in_category", []) else tt, I):
+    tg = normalize(category)
+    for name, pat in cfg["exclude"].items():  # 标题、分类分开查（分类里的「ブルゾン」不该替标题里的「テーラード」打掩护）
+        if re.search(pat, tt, I) or (name in cfg.get("exclude_in_category", []) and tg and re.search(pat, tg, I)):
             return Style(False, reason=name)
     if not re.search(cfg["include"], tc, I):
         return Style(False, reason="款式不符")
-    for name, pat in cfg.get("kinds", {}).items():
-        if re.search(pat, tc, I):
-            return Style(True, name)
+    srcs = (tt,) if cfg.get("title_only_kinds_if") and re.search(cfg["title_only_kinds_if"], tt, I) else (tt, tc)
+    for src in srcs:  # 款式先看标题；标题看不出再看分类（分类常是「ジャケット/アウター > コート」这种大类）
+        for name, pat in cfg.get("kinds", {}).items():
+            if re.search(pat, src, I):
+                return Style(True, name)
     return Style(True, cfg.get("default_kind", ""))
 
 

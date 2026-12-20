@@ -545,3 +545,17 @@ def test_no_lapel_cut_short_coats():
     assert any("西装版型（正文）" in r for r in _yahoo("p3", "ロロピアーナ カシミヤ ショートコート ネイビー", d + "\nダブルブレスト", price=30000, cat=COAT).reject)
     assert _yahoo("p4", "ロロピアーナ カシミヤ チェスターコート ネイビー", d.replace("着丈 78", "着丈 100"), price=30000, cat=COAT).verdict == "match"   # 长款不动
     assert _yahoo("p5", "ロロピアーナ カシミヤ ブルゾン ネイビー", d, price=30000, cat=COAT).verdict == "match"
+
+
+def test_coat_kind_from_title_before_category():
+    st = COAT["style"]
+    assert P.detect_style("イヴサンローラン ダッフルコート L", "ジャケット/アウター ダッフルコート", st, CFG["not_mens"]).kind == "ダッフル"
+    assert P.detect_style("ゼニア カシミヤ100% ステンカラーコート", "ジャケット/アウター ステンカラーコート", st, CFG["not_mens"]).kind == "ステンカラー"
+    assert not P.detect_style("ロロピアーナ カシミヤ テーラードジャケット 3つボタン", "メンズ ジャケット ブルゾン", st, CFG["not_mens"]).ok
+
+
+def test_long_coat_title_not_short_from_category():
+    st = COAT["style"]
+    assert P.detect_style("CANALI ロングコート カシミヤ混 ネイビー", "ジャケット/アウター", st, CFG["not_mens"]).kind == "コート"
+    d = "肩幅 50cm / 身幅 60cm / 袖丈 65cm / 着丈 90cm\n表地 カシミヤ100%"
+    assert not _yahoo("h1", "ロロピアーナ カシミヤ ハーフコート ネイビー", d, price=30000, cat=COAT).short
