@@ -559,3 +559,22 @@ def test_long_coat_title_not_short_from_category():
     assert P.detect_style("CANALI ロングコート カシミヤ混 ネイビー", "ジャケット/アウター", st, CFG["not_mens"]).kind == "コート"
     d = "肩幅 50cm / 身幅 60cm / 袖丈 65cm / 着丈 90cm\n表地 カシミヤ100%"
     assert not _yahoo("h1", "ロロピアーナ カシミヤ ハーフコート ネイビー", d, price=30000, cat=COAT).short
+
+
+def test_blocked_seller_horiuchi():
+    from match import quick_reject
+    it = Item("yahoo_auction", "p1", "u", "KITON キトン メンズニットポロシャツ ネイビー 56サイズ", 16811)
+    it.seller, it.seller_id = "堀内", "5MZQUH579wGXcMjdwgPAMVLDyfE5z"
+    assert "堀内" in quick_reject(it, KNIT, CFG, BRANDS)
+    ev = _yahoo("p2", "クルチアーニ シルクカシミヤ Vネック ニット 56 チャコール", "肩幅 50cm / 身幅 60cm / 袖丈 68cm\\nシルク 30% カシミヤ 70%", price=15000)
+    assert ev.verdict == "match"
+    it2 = Item("yahoo_auction", "p3", "u", "クルチアーニ シルクカシミヤ Vネック ニット 56 チャコール", 15000,
+               desc="肩幅 50cm / 身幅 60cm / 袖丈 68cm\nシルク 30% カシミヤ 70%", cond="目立った傷や汚れなし", end=datetime.now() + timedelta(days=2))
+    it2.seller = "堀内"   # 只知道显示名也能挡住
+    assert any("卖家黑名单" in r for r in evaluate(it2, KNIT, CFG, BRANDS).reject)
+
+
+def test_yahoo_seller_parsed():
+    import sites
+    it = sites.yahoo_parse(sites.Page((FIX / "yahoo_e427655635.html").read_text(encoding="utf-8")), Item("yahoo_auction", "e427655635", "u"))
+    assert it.seller == "gimmicks" and it.seller_id == "B8FfSqBDEoy2JgZ6BkaLsrddkpEMM"

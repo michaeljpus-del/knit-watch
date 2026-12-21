@@ -110,6 +110,7 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
                     cached = None
                 if cached:
                     cached.price, cached.buy_now = it.price if it.price is not None else cached.price, it.buy_now or cached.buy_now
+                    cached.seller, cached.seller_id = it.seller or cached.seller, it.seller_id or cached.seller_id
                     it, fetched = cached, row["fetched_at"]
                 elif details < cfg["fetch"]["max_details_per_platform"]:
                     price, buy_now = it.price, it.buy_now

@@ -50,8 +50,20 @@ def _in(v, rng) -> bool:
     return v is not None and rng[0] <= v <= rng[1]
 
 
+def blocked_seller(it: Item, cfg: dict) -> str | None:
+    """卖家黑名单（config.yaml 的 blocked_sellers）：按账号 ID 或显示名匹配。"""
+    for b in cfg.get("blocked_sellers", []):
+        if b.get("platform", it.platform) != it.platform:
+            continue
+        if (b.get("id") and it.seller_id == b["id"]) or (b.get("name") and it.seller and it.seller.strip() == b["name"]):
+            return f"卖家黑名单：{b.get('name') or b.get('id')}（{b.get('reason', '')}）"
+    return None
+
+
 def quick_reject(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher) -> str | None:
     """搜索结果页的初筛（不进详情页）。返回排除原因，None 表示值得看详情。"""
+    if why := blocked_seller(it, cfg):
+        return why
     if not (sv := P.detect_style(it.title, it.catg, cat["style"], cfg["not_mens"])).ok:
         return sv.reason
     if brands.find(it.title) is None and not re.search(cat["material_hint"], P.normalize(it.title), I):
@@ -82,6 +94,8 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
     strong = tier in TOP or bool(ev.mill)
 
     # ---- 款式 ----
+    if why := blocked_seller(it, cfg):
+        reject.append(why)
     sv = P.detect_style(it.title, it.catg, cat["style"], cfg["not_mens"])
     ev.style = sv.kind
     if (dx := cat["style"].get("desc_exclude")) and sv.ok and sv.kind in dx["kinds"] and re.search(dx["pattern"], P.normalize(it.desc), I):

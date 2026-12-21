@@ -43,6 +43,8 @@ class Item:
     closed: bool = False
     overseas: bool = False
     image: str = ""      # 主图 URL（邮件里放在链接前）
+    seller: str = ""     # 卖家显示名
+    seller_id: str = ""  # 卖家账号 ID（黑名单优先按它匹配）
 
 
 def yen(s) -> int | None:
@@ -174,6 +176,8 @@ def yahoo_search(f: Fetcher, q: str, cap: int) -> list[Item]:
         it.buy_now = r.get("buyNowPrice") or None
         it.end = datetime.fromisoformat(r["endTime"]).replace(tzinfo=None) if r.get("endTime") else None
         it.catg = " ".join(c.get("name", "") for c in r.get("categoryPath") or [])  # 含「レディースファッション」等
+        s = r.get("seller") or {}
+        it.seller, it.seller_id = s.get("displayName") or "", s.get("userId") or ""
         out.append(it)
     if not out:
         log.warning("[yahoo_auction] 搜索页没解析到商品（页面结构可能变了）：%s", q)
@@ -201,6 +205,8 @@ def yahoo_parse(p: Page, it: Item) -> Item:
     it.catg = " ".join(c.get("name", "") for c in (d.get("category") or {}).get("path", []))
     if e := d.get("endTime"):
         it.end = datetime.fromisoformat(e).replace(tzinfo=None)  # +09:00 = JST
+    s = d.get("seller") or {}
+    it.seller, it.seller_id = s.get("displayName") or it.seller, s.get("aucUserId") or it.seller_id
     img = d.get("img") or d.get("images") or []
     it.image = (img[0].get("image") or img[0].get("url") or "") if img and isinstance(img[0], dict) else p.meta("og:image")
     it.closed = d.get("status", "open") != "open"
@@ -249,6 +255,9 @@ def paypay_detail(f: Fetcher, it: Item) -> Item:
     it.attrs = between(p.text, ["商品の情報", "商品情報"], ["配送", "出品者"], 1500)
     it.cond = parse_condition(c.get("name", "") if isinstance(c, dict) else str(c)) or parse_condition(it.attrs) or parse_condition(p.text)
     it.image = p.meta("og:image")
+    s = d.get("seller") or d.get("user") or {}
+    if isinstance(s, dict):
+        it.seller, it.seller_id = str(s.get("name") or s.get("nickname") or s.get("displayName") or ""), str(s.get("id") or s.get("userId") or "")
     it.closed = str(d.get("status") or d.get("itemStatus") or "OPEN").upper() not in ("OPEN", "ON_SALE") or _sold(p.text)
     return it
 
@@ -333,6 +342,8 @@ def mercari_detail(f: Fetcher, it: Item) -> Item:
     it.attrs = "色 " + " ".join(c.name for c in x.colors)
     it.catg = x.item_category.name
     it.image = (x.photos or x.thumbnails or [""])[0]
+    if x.seller:
+        it.seller, it.seller_id = x.seller.name or "", str(x.seller.id_)
     it.closed = "on_sale" not in str(x.status).lower()
     it.overseas = "海外" in str(getattr(x.shipping_from_area, "name", ""))
     return it

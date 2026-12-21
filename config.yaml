@@ -232,6 +232,10 @@ categories:
       - "ロロピアーナ生地 ブルゾン"
       - "ゼニア生地 ブルゾン"
 
+# 卖家黑名单：这些卖家的商品一律不推送（按账号 ID 匹配最可靠；显示名会改）
+blocked_sellers:
+  - {platform: yahoo_auction, id: "5MZQUH579wGXcMjdwgPAMVLDyfE5z", name: "堀内", reason: "全是假货（Kiton/Zegna/Brioni/Loro Piana 全尺码、¥xx811 定价）"}
+
 # 女装 / 童装（标题或分类含这些就排除，所有品类通用）
 not_mens: "レリアン|leilian|自由区|23区|組曲|ICB|ナラカミーチェ|マックスマーラ|max\\s*mara|レディース|レディス|ウィメンズ|ウイメンズ|women|womens|ladies|lady'?s|婦人|キッズ|子供|子ども|こども|ジュニア|\\bkids?\\b|\\bboys?\\b|\\bgirls?\\b"
 
