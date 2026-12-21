@@ -218,8 +218,10 @@ def paypay_search(f: Fetcher, q: str, cap: int) -> list[Item]:
     return out
 
 
-def paypay_parse_search(page: Page) -> list[Item]:
+def paypay_parse_search(page: Page | None) -> list[Item]:
     out: dict[str, Item] = {}
+    if page is None:  # 没有结果时 PayPay 返回 404
+        return []
     for o in _walk(page.next_data):  # 先 JSON
         if "id" in o and "price" in o and ("title" in o or "name" in o) and str(o.get("itemStatus", "OPEN")).upper() in ("OPEN", "ON_SALE", ""):
             iid = str(o["id"])
