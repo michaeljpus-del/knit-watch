@@ -157,8 +157,9 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
     else:
         send_events(db, cfg, instant=True, now=now)
     # 每天 digest_hour 点之后的第一轮顺带发汇总（GitHub Actions 只需一个每小时任务）
-    today = f"{now:%Y-%m-%d}"
-    if now.hour >= cfg["schedule"]["digest_hour"] and db.get_meta("last_digest") != today:
+    end = now_jst()  # 用跑完时的时间判断：一轮要十几分钟，GitHub 定时又常推迟，21:5x 开始的那轮跑完已过 22 点
+    today = f"{end:%Y-%m-%d}"
+    if end.hour >= cfg["schedule"]["digest_hour"] and db.get_meta("last_digest") != today:
         db.set_meta("last_digest", today)
         digest(cfg)
 
@@ -216,14 +217,16 @@ def collect(db: DB, events, now: datetime):
     return items, alerts, [e["id"] for e in events]
 
 
-def send_events(db: DB, cfg: dict, instant: bool, now: datetime, ending_secs: list | None = None, footer: str = FOOT, title: str = "即时") -> None:
+def send_events(db: DB, cfg: dict, instant: bool, now: datetime, ending_secs: list | None = None, footer: str = FOOT, title: str = "即时", always: bool = False) -> None:
     """即时提醒 / 日报共用：把待发事件合成一封邮件。"""
     events = db.pending(instant=instant)
     items, alerts, ids = collect(db, events, now)
     secs, counts = cat_sections(cfg, items, now)
     secs = [("⚠ 平台提醒", alerts)] + secs + (ending_secs or [])
     if not any(b for _, b in secs):
-        return db.mark_sent(ids, now) if ids else None
+        if not always:
+            return db.mark_sent(ids, now) if ids else None
+        secs = [("今天没有新的符合/要确认商品", ["监视正常运行中；有新商品会在这里汇总。"])]
     text, body = notify.build_message(secs, footer)
     focus = sorted({i["ev"].get("focus") for i, _, _ in items} - {None, ""})
     subj = f"{cfg['notify']['subject_prefix']} " + "".join(f"🎯{x} " for x in focus) + f"{title}：" + "｜".join(counts)
@@ -244,7 +247,8 @@ def digest(cfg: dict, dry: bool = False) -> None:
         secs, counts = cat_sections(cfg, items, now)
         print(f"今日汇总 {now:%m/%d}：" + "｜".join(counts) + "\n\n" + notify.build_message(secs + [("⏰ 今晚至明早结束的拍卖", ending)], footer)[0])
         return
-    send_events(db, cfg, instant=False, now=now, ending_secs=[("⏰ 今晚至明早结束的拍卖", ending)], footer=footer, title=f"今日汇总 {now:%m/%d}")
+    send_events(db, cfg, instant=False, now=now, ending_secs=[("⏰ 今晚至明早结束的拍卖", ending)], footer=footer, title=f"今日汇总 {now:%m/%d}", always=True)
+    log.info("今日汇总已处理")
 
 
 # ---------------------------------------------------------------------------

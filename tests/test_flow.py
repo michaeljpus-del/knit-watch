@@ -31,6 +31,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(M.notify, "send_email", lambda s, t, h: sent.append((s, t)) or True)
     cfg["categories"][0]["queries"], cfg["categories"][1]["queries"] = ["k"], ["c"]
     cfg["fetch"]["delay_seconds"] = [0, 0]
+    cfg["schedule"]["digest_hour"] = 99  # 这些测试里日报只由显式调用 M.digest 触发，不受测试运行时刻影响
     return site, sent, cfg, tmp_path
 
 
@@ -56,8 +57,8 @@ def test_flow(env):
 
     M.digest(cfg)  # 日报：只有 k1
     assert len(sent) == 2 and "Cruciani" in sent[1][1] and "肩宽 53" not in sent[1][1]
-    M.digest(cfg)
-    assert len(sent) == 2
+    M.digest(cfg)  # 没有新东西也发一封「今天没有新的」，让你知道监视还在跑
+    assert len(sent) == 3 and "今天没有新的" in sent[2][1]
 
     site.items["k1"].price = 22000  # 降价 ≥10%（仍高于 CRUCIANI 重点线 2 万）
     _scan(cfg)
@@ -131,3 +132,14 @@ def test_item_from_json_bad_cache_is_refetched():
     import pytest as _p
     with _p.raises((ValueError, TypeError)):
         M.item_from_json("")
+
+
+def test_digest_uses_finish_time(env, monkeypatch):
+    """21:5x 开始、22:0x 跑完的那一轮要发日报；而且空的日子也发一封。"""
+    from datetime import datetime
+    site, sent, cfg, root = env
+    cfg["schedule"]["digest_hour"] = 22
+    times = iter([datetime(2026, 12, 22, 21, 53), datetime(2026, 12, 22, 22, 9)] + [datetime(2026, 12, 22, 22, 9)] * 50)
+    monkeypatch.setattr(M, "now_jst", lambda: next(times))
+    _scan(cfg)
+    assert len(sent) == 1 and "今日汇总 12/22" in sent[0][0] and "今天没有新的" in sent[0][1]
