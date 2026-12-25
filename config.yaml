@@ -354,6 +354,7 @@ other_brand_origin: "イタリア製|made\\s*in\\s*italy|イタリア産|スコ�
 fetch:
   delay_seconds: [3.0, 6.0]       # 同一平台两次请求之间随机等待
   detail_cache_hours: 24
+  reject_cache_factor: 14         # 已排除的商品详情缓存 24h×14 = 14 天（价格仍每轮更新）
   block_cooldown_hours: 12        # 遇到 403/429/验证码后，该平台暂停多久（不绕过）
   max_details_per_platform: 80    # 每个平台每轮最多进入多少个详情页
   user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"

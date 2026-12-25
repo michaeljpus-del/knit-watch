@@ -95,14 +95,19 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
                     log.warning("[%s] 搜索「%s」失败：%s", platform, q, e)
             log.info("[%s] %d 个查询，%d 个不重复商品", platform, len(queries), len(seen))
 
-            for cat, it in seen.values():
-                row = db.get(platform, it.id)
+            # 详情页每轮有上限：先看从没见过的商品（羊绒衫在前），再刷新旧缓存，免得新上架的一直排不上
+            rows = {i: db.get(platform, i) for i in seen}
+            corder = {c["name"]: n for n, c in enumerate(cfg["categories"])}
+            for cat, it in sorted(seen.values(), key=lambda x: (rows[x[1].id] is not None, corder[x[0]["name"]])):
+                row = rows[it.id]
                 if row is None and (why := quick_reject(it, cat, cfg, brands)):
                     stats[f"初筛：{why.split('¥')[0]}"] += 1
                     continue
                 if row and row["closed"]:
                     continue
-                fresh = row and row["fetched_at"] and row["item_json"] and now - parse_dt(row["fetched_at"]) < timedelta(hours=cfg["fetch"]["detail_cache_hours"])
+                # 已排除的商品（尺寸/面料/款式不会变，价格每轮从搜索结果更新）缓存更久，把详情页额度留给新商品
+                ttl = cfg["fetch"]["detail_cache_hours"] * (cfg["fetch"].get("reject_cache_factor", 1) if row and row["verdict"] == "reject" else 1)
+                fresh = row and row["fetched_at"] and row["item_json"] and now - parse_dt(row["fetched_at"]) < timedelta(hours=ttl)
                 try:
                     cached = item_from_json(row["item_json"]) if fresh else None  # 用缓存的详情，只刷新价格
                 except (ValueError, TypeError, KeyError):

@@ -143,3 +143,20 @@ def test_digest_uses_finish_time(env, monkeypatch):
     monkeypatch.setattr(M, "now_jst", lambda: next(times))
     _scan(cfg)
     assert len(sent) == 1 and "今日汇总 12/22" in sent[0][0] and "今天没有新的" in sent[0][1]
+
+
+def test_detail_budget_goes_to_new_items_first(env):
+    """详情页额度有限时：新商品先看，已排除的旧商品缓存 14 天不重抓。"""
+    site, sent, cfg, root = env
+    site.items["k1"] = _d("k1", "クルチアーニ カシミヤ クルーネック ニット 52", 25000, desc="肩幅40 身幅50 カシミヤ100%")  # 尺寸不合 → 排除
+    _scan(cfg)
+    db = M.DB(root / "data" / "knitwatch.db")
+    db.update("yahoo_auction", "k1", fetched_at=(M.now_jst() - timedelta(days=3)).isoformat(timespec="seconds"))
+    db.conn.close()
+    cfg["fetch"]["max_details_per_platform"] = 1
+    site.items["k2"] = _d("k2", "クルチアーニ シルクカシミヤ クルーネック ニット 52", 25000)
+    calls = site.detail_calls
+    _scan(cfg)
+    assert site.detail_calls == calls + 1  # 只抓了新的 k2；k1 用缓存
+    db = M.DB(root / "data" / "knitwatch.db")
+    assert db.get("yahoo_auction", "k2")["verdict"] == "match"
