@@ -235,6 +235,8 @@ categories:
 # 卖家黑名单：这些卖家的商品一律不推送（按账号 ID 匹配最可靠；显示名会改）
 blocked_sellers:
   - {platform: yahoo_auction, id: "5MZQUH579wGXcMjdwgPAMVLDyfE5z", name: "堀内", reason: "全是假货（Kiton/Zegna/Brioni/Loro Piana 全尺码、¥xx811 定价）"}
+  - {platform: yahoo_auction, id: "9EsCNAEa1xGMCNgj799c5FNNaRvVp", name: "ランウェルマーケット", reason: "无牌「一枚限定 イタリア製 カシミヤ100%」同款多尺码反复上架"}
+  - {platform: yahoo_auction, id: "5sAfiQ947oWSUeCa99hd3tKdN5uoo", name: "石宇ストア", reason: "无牌「イタリア製造 カシミヤ100%」¥1 起拍网店货"}
 
 # 女装 / 童装（标题或分类含这些就排除，所有品类通用）
 not_mens: "レリアン|leilian|自由区|23区|組曲|ICB|ナラカミーチェ|マックスマーラ|max\\s*mara|レディース|レディス|ウィメンズ|ウイメンズ|women|womens|ladies|lady'?s|婦人|キッズ|子供|子ども|こども|ジュニア|\\bkids?\\b|\\bboys?\\b|\\bgirls?\\b"

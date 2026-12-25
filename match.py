@@ -129,6 +129,8 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
     rank, worst = P.condition_rank(ev.cond), P.condition_rank(cfg["condition"]["worst_allowed"])
     if rank is not None and rank > worst:
         reject.append(f"状态：{ev.cond}")
+    if br is None and not ev.mill and not ev.vicuna and rank == 0:  # 无牌全新「意大利产 100% 羊绒」= 网店批量货，同款多尺码反复上架
+        reject.append("其他品牌：无牌全新（网店批量货，产地/成分常虚标）")
     excl, flags = P.detect_defects(f"{it.title}\n{it.desc}")
     if excl:
         reject.append("瑕疵：" + "/".join(excl))
