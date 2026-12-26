@@ -91,7 +91,8 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
     ev.brand, tier = (br.name, br.tier) if br else (None, "other")
     ev.tier = tier
     ev.mill = next((n for n, p in mcfg.get("mills", {}).items() if re.search(p, nfull, I)), None)
-    strong = tier in TOP or bool(ev.mill)
+    favored = bool(br and br.name in cfg.get("favored_brands", []))  # 用户点名的牌：成分/实测缺失时进「要确认」而不是排除
+    strong = tier in TOP or bool(ev.mill) or favored
 
     # ---- 款式 ----
     if why := blocked_seller(it, cfg):
@@ -183,7 +184,7 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
             reject.append(f"肩宽 {sz.shoulder:g} 不符")
         else:
             confirm.append("缺肩宽" if sz.shoulder is None else "缺身宽")
-    elif tier in TOP and mv.ok and ls in S["label_sizes_ok"]:
+    elif (tier in TOP or favored) and mv.ok and ls in S["label_sizes_ok"]:
         confirm.append("无实测")
     else:
         reject.append(f"无实测（标签 {ls or '不明'}）" + ("" if tier in TOP else "，非A档"))
@@ -227,7 +228,7 @@ def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: dateti
     fp = min(p for p in (price, it.buy_now) if p) if (price or it.buy_now) else None
     for f in cfg.get("focus", []):  # 每条：可选 brand / kinds（款式）/ length（衣长范围）/ color（颜色正则）/ price_max / cat
         ok = (ev.verdict == "match" and f.get("cat", cat["name"]) == cat["name"]
-              and (not f.get("brand") or (br and br.name == f["brand"]))
+              and (not f.get("brand") or (br and br.name in ([f["brand"]] if isinstance(f["brand"], str) else f["brand"])))
               and (not f.get("kinds") or ev.style in f["kinds"])
               and (not f.get("length") or _in(sz.length, f["length"]))
               and (not f.get("color") or bool(ev.color and re.search(f["color"], ev.color, I)))

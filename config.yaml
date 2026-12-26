@@ -231,6 +231,23 @@ categories:
       - "カシミヤ シャツジャケット メンズ"
       - "ロロピアーナ生地 ブルゾン"
       - "ゼニア生地 ブルゾン"
+      # Paul Smith / Lanvin 夹克（重点）
+      - "ポールスミス ブルゾン"
+      - "ポールスミス ブルゾン ウール"
+      - "ポールスミス カシミヤ ブルゾン"
+      - "ポールスミス ジップ ジャケット メンズ"
+      - "ポールスミス ボンバー"
+      - "ポールスミスコレクション ブルゾン"
+      - "ポールスミスコレクション カシミヤ"
+      - "paul smith ブルゾン"
+      - "ランバン ブルゾン"
+      - "ランバン ブルゾン ウール"
+      - "ランバン カシミヤ ブルゾン"
+      - "ランバン ジップ ジャケット メンズ"
+      - "ランバン ボンバー"
+      - "ランバンコレクション ブルゾン"
+      - "ランバンコレクション カシミヤ"
+      - "lanvin ブルゾン"
 
 # 卖家黑名单：这些卖家的商品一律不推送（按账号 ID 匹配最可靠；显示名会改）
 blocked_sellers:
@@ -248,8 +265,12 @@ condition:
   worst_allowed: "目立った傷や汚れなし"
 
 # ---------- 「重点关注」→ 尺寸、颜色、面料全符合且不超价时，立即单独提醒（排在邮件最前） ----------
+# 用户点名重点看的牌：成分没写时进「要确认」（不直接排除）；有标签尺码没实测也进「要确认」
+favored_brands: ["Paul Smith", "Lanvin"]
+
 focus:
   - {brand: "Cruciani", price_max: 20000, label: "CRUCIANI", cat: knit}
+  - {brand: ["Paul Smith", "Lanvin"], label: "Paul Smith／Lanvin 夹克", cat: coat, kinds: [ブルゾン, ショートジャケット]}
   - label: "夹克 衣长69–72"         # 羊毛/羊绒（面料规则已保证）+ 藏青/深灰/黑 + 衣长 69–72 的短夹克
     cat: coat
     kinds: [ブルゾン, ショートジャケット]
@@ -348,6 +369,9 @@ brands:
     - {name: "Lardini", aliases: ["ラルディーニ", "LARDINI"]}
     - {name: "Tagliatore", aliases: ["タリアトーレ", "TAGLIATORE"]}
     - {name: "Corneliani", aliases: ["コルネリアーニ", "CORNELIANI"]}
+    # 夹克重点牌（用户指定）
+    - {name: "Paul Smith", aliases: ["ポールスミス", "ポール・スミス", "ポール スミス", "PAUL SMITH", "PaulSmith", "PS Paul Smith", "Paul Smith Collection", "ポールスミスコレクション", "ポールスミスロンドン"]}
+    - {name: "Lanvin", aliases: ["ランバン", "LANVIN", "ランバンコレクション", "LANVIN COLLECTION", "ランバンオンブルー", "LANVIN en Bleu", "ランバンスポーツ"]}
 
 # 「其他」品牌：明确 100% 羊绒／丝羊绒 + 以下产地 才通知
 other_brand_origin: "イタリア製|made\\s*in\\s*italy|イタリア産|スコットランド製|made\\s*in\\s*scotland|スコットランド産"
