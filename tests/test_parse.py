@@ -578,3 +578,9 @@ def test_yahoo_seller_parsed():
     import sites
     it = sites.yahoo_parse(sites.Page((FIX / "yahoo_e427655635.html").read_text(encoding="utf-8")), Item("yahoo_auction", "e427655635", "u"))
     assert it.seller == "gimmicks" and it.seller_id == "B8FfSqBDEoy2JgZ6BkaLsrddkpEMM"
+
+
+def test_defect_not_cancelled_by_later_disclaimer_on_same_line():
+    import parse as P
+    t = "【状態】・表面に薄汚れがございます。 ・表面に小穴がございます。 その他に目立ったダメージはなく、問題なくご使用いただける商品です。 ※あくまでも中古品ですので掲載写真や記載内容をご確認いただき、ご理解の上ご購入ください。"
+    assert "穴あき" in P.detect_defects(t)[0]

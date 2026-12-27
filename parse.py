@@ -410,8 +410,9 @@ _HEDGE = re.compile(r"かもしれ|見落とし|可能性|場合があ|場合も
 def _present(pat: str, text: str) -> bool:
     for m in re.finditer(pat, text, I):
         after = text[m.end(): m.end() + 40]
-        a, b = text.rfind("\n", 0, m.start()), text.find("\n", m.end())
-        sentence = text[max(a, text.rfind("。", 0, m.start())) + 1: b if b >= 0 else None]
+        a = max(text.rfind("\n", 0, m.start()), text.rfind("。", 0, m.start()))
+        ends = [i for i in (text.find("\n", m.end()), text.find("。", m.end())) if i >= 0]
+        sentence = text[a + 1: min(ends) if ends else None]  # 只看瑕疵所在的这一句：同一行后面的免责声明不能把它抵消
         if _HEDGE.search(sentence):  # 「小さなシミ等の見落としがあるかもしれません」这类免责声明不算
             continue
         if not (_NEG.search(after) or _NEG_LIST.match(after) or re.search(r"(?:無|ノン|非)$", text[max(0, m.start() - 6): m.start()])):
