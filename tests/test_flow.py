@@ -160,3 +160,29 @@ def test_detail_budget_goes_to_new_items_first(env):
     assert site.detail_calls == calls + 1  # 只抓了新的 k2；k1 用缓存
     db = M.DB(root / "data" / "knitwatch.db")
     assert db.get("yahoo_auction", "k2")["verdict"] == "match"
+
+
+def test_block_cooldown_doubles_when_blocked_again(env, monkeypatch):
+    from datetime import datetime
+    site, sent, cfg, root = env
+    M.SITES["yahoo_auction"]["search"] = lambda f, q, cap: (_ for _ in ()).throw(M.SiteBlocked("HTTP 403"))
+    t = [datetime(2026, 12, 27, 10)]
+    monkeypatch.setattr(M, "now_jst", lambda: t[0])
+    _scan(cfg)
+    assert "12-27 14:00" in sent[-1][1]          # 第一次停 4 小时
+    t[0] = datetime(2026, 12, 27, 14, 30)
+    _scan(cfg)
+    assert "12-27 22:30" in sent[-1][1]          # 48 小时内再被拦截：8 小时
+
+
+def test_query_split_rotates(env, monkeypatch):
+    from datetime import datetime
+    site, sent, cfg, root = env
+    asked = []
+    M.SITES["yahoo_auction"]["search"] = lambda f, q, cap: asked.append(q) or []
+    cfg["categories"][0]["queries"], cfg["categories"][1]["queries"] = ["a", "b", "c"], ["d"]
+    cfg["fetch"]["query_split"] = {"yahoo_auction": 2}
+    for h in (10, 11):
+        monkeypatch.setattr(M, "now_jst", lambda h=h: datetime(2026, 12, 27, h))
+        _scan(cfg)
+    assert sorted(asked) == ["a", "b", "c", "d"] and len(asked) == 4

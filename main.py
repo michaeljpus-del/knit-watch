@@ -84,7 +84,9 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
             return
         f, seen, details = Fetcher(cfg, platform), {}, 0
         try:
-            order = random.sample(queries, len(queries))
+            split = cfg["fetch"].get("query_split", {}).get(platform, 1)  # 搜索量大的平台每轮只跑一部分查询，轮流覆盖，减轻对网站的压力
+            mine = [x for n, x in enumerate(queries) if n % split == now.hour % split]
+            order = random.sample(mine, len(mine))
             for cname, q in order:
                 try:
                     for it in site["search"](f, q, cats[cname]["price_max"]):
@@ -93,7 +95,7 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
                     raise
                 except Exception as e:  # 单个查询失败不影响其它
                     log.warning("[%s] 搜索「%s」失败：%s", platform, q, e)
-            log.info("[%s] %d 个查询，%d 个不重复商品", platform, len(queries), len(seen))
+            log.info("[%s] %d 个查询，%d 个不重复商品", platform, len(mine), len(seen))
 
             # 详情页每轮有上限：先看从没见过的商品（羊绒衫在前），再刷新旧缓存，免得新上架的一直排不上
             rows = {i: db.get(platform, i) for i in seen}
@@ -139,8 +141,14 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
                 results.append((it, ev))
         except SiteBlocked as e:
             log.error("[%s] 被拦截，停止该平台：%s", platform, e)
-            until = now + timedelta(hours=cfg["fetch"]["block_cooldown_hours"])
+            # 暂停时长：第一次 block_cooldown_hours，48 小时内再次被拦截就翻倍（最长 block_cooldown_max_hours）
+            last = parse_dt(db.get_meta(f"last_block:{platform}"))
+            n = int(db.get_meta(f"block_streak:{platform}") or 0) + 1 if last and now - last < timedelta(hours=48) else 1
+            hours = min(cfg["fetch"]["block_cooldown_hours"] * 2 ** (n - 1), cfg["fetch"].get("block_cooldown_max_hours", 24))
+            until = now + timedelta(hours=hours)
             if not dry:
+                db.set_meta(f"last_block:{platform}", iso(now))
+                db.set_meta(f"block_streak:{platform}", str(n))
                 db.set_meta(f"blocked_until:{platform}", iso(until))
                 db.add_event(None, None, "alert", True, {"text": f"⛔ {site['label']} 返回 403/429/验证码，已暂停该平台到 {until:%m-%d %H:%M}（日本时间）。没有尝试绕过。\n{e}"}, now)
         finally:
