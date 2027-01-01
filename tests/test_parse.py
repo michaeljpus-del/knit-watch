@@ -10,7 +10,7 @@ from sites import Item
 
 CFG = yaml.safe_load((Path(__file__).parent.parent / "config.yaml").read_text(encoding="utf-8"))
 BRANDS = P.BrandMatcher(CFG["brands"])
-KNIT, COAT = CFG["categories"]
+KNIT, COAT = CFG["categories"][:2]
 
 
 # ---------------- normalize ----------------

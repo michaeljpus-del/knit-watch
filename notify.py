@@ -36,9 +36,11 @@ def format_item(info: dict, now: datetime, label: str, kind: str = "new", extra:
     lines = [
         f"{head} | {ev['brand'] or '其他'} | {ev['material']} {ev['style']} | {label}" + (f"  {' '.join(tags)}" if tags else ""),
         " | ".join(bits),
-        ev["sizes_short"] + (f"｜标签 {ev['label_size']}" if ev["label_size"] else ""),
-        f"成分：{ev['composition']}" + (f"｜面料：{ev['mill']}" if ev["mill"] else ""),
-        f"颜色：{ev['color']}{' ★' if ev['color_priority'] else ''}",
+        *([ev["spec"]] if ev.get("spec") else [
+            ev["sizes_short"] + (f"｜标签 {ev['label_size']}" if ev["label_size"] else ""),
+            f"成分：{ev['composition']}" + (f"｜面料：{ev['mill']}" if ev["mill"] else ""),
+            f"颜色：{ev['color']}{' ★' if ev['color_priority'] else ''}",
+        ]),
         "；".join(ev["warn"]) or "⚠ 无",
         info["title"],
     ]

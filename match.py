@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
+import goggles
 import parse as P
 from sites import Item
 
@@ -34,6 +35,7 @@ class Eval:
     rare: bool = False
     vicuna: bool = False
     short: bool = False             # 短款外套（夹克/布鲁森/短大衣，或衣长 ≤ short_max_length）
+    spec: str = ""                 # 非服装品类的规格行（有值时邮件用它代替 尺寸/成分/颜色）
     focus: str = ""                # 「重点关注」命中时 = 标签（如 CRUCIANI），立即单独提醒
 
     @property
@@ -64,6 +66,8 @@ def quick_reject(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher) -> str 
     """搜索结果页的初筛（不进详情页）。返回排除原因，None 表示值得看详情。"""
     if why := blocked_seller(it, cfg):
         return why
+    if cat.get("type") == "goggle":
+        return goggles.quick(it, cat)
     if not (sv := P.detect_style(it.title, it.catg, cat["style"], cfg["not_mens"])).ok:
         return sv.reason
     if brands.find(it.title) is None and not re.search(cat["material_hint"], P.normalize(it.title), I):
@@ -80,6 +84,11 @@ def quick_reject(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher) -> str 
 
 def evaluate(it: Item, cat: dict, cfg: dict, brands: P.BrandMatcher, now: datetime | None = None) -> Eval:
     now = now or datetime.now()
+    if cat.get("type") == "goggle":
+        ev = Eval(cat=cat["name"])
+        if why := blocked_seller(it, cfg):
+            ev.reject.append(why)
+        return goggles.evaluate(it, cat, cfg, ev, now)
     S, mcfg = cat["size"], cat["material"]
     full = "\n".join([it.title, it.attrs, it.desc])
     nfull = P.normalize(full)

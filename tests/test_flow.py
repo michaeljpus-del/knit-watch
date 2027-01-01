@@ -30,6 +30,7 @@ def env(tmp_path, monkeypatch):
     sent = []
     monkeypatch.setattr(M.notify, "send_email", lambda s, t, h: sent.append((s, t)) or True)
     cfg["categories"][0]["queries"], cfg["categories"][1]["queries"] = ["k"], ["c"]
+    cfg["categories"] = cfg["categories"][:2]  # 这些流程测试只用羊绒衫/外套
     cfg["fetch"]["delay_seconds"] = [0, 0]
     cfg["schedule"]["digest_hour"] = 99  # 这些测试里日报只由显式调用 M.digest 触发，不受测试运行时刻影响
     return site, sent, cfg, tmp_path

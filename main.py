@@ -99,7 +99,7 @@ def scan(cfg: dict, dry: bool, only: list[str] | None = None, max_queries: int |
 
             # 详情页每轮有上限：先看从没见过的商品（羊绒衫在前），再刷新旧缓存，免得新上架的一直排不上
             rows = {i: db.get(platform, i) for i in seen}
-            corder = {c["name"]: n for n, c in enumerate(cfg["categories"])}
+            corder = {c["name"]: c.get("detail_order", n) for n, c in enumerate(cfg["categories"])}
             for cat, it in sorted(seen.values(), key=lambda x: (rows[x[1].id] is not None, corder[x[0]["name"]])):
                 row = rows[it.id]
                 if row is None and (why := quick_reject(it, cat, cfg, brands)):

@@ -249,6 +249,24 @@ categories:
       - "ランバンコレクション カシミヤ"
       - "lanvin ブルゾン"
 
+  # ---------------- Oakley 滑雪镜（规则在 goggles.py）：全新 + PRIZM + 黑色镜带 ----------------
+  - name: goggle
+    type: goggle
+    detail_order: 0.5             # 详情页额度紧张时的先后：羊绒衫 0 → 滑雪镜 0.5 → 外套 1（滑雪镜数量少，很快看完）
+    label: 滑雪镜
+    emoji: "🥽"
+    price_max: 20000              # 全新行情（原价 2.4–3.4 万）：Line Miner/Flight Tracker 约 1.3–2.3 万，Flight Deck 约 1.8–2.6 万
+    deal: {other: 14000}          # ≤ 此价 → 白天立即提醒；其余进 22 点汇总
+    fake_suspect_below: 8000      # 全新却低于此价 → 标注「⚠ 疑似假货」（不排除）
+    queries:
+      - "オークリー ゴーグル PRIZM"
+      - "オークリー ゴーグル プリズム 新品"
+      - "oakley goggle prizm"
+      - "オークリー ラインマイナー"
+      - "オークリー フライトデッキ"
+      - "オークリー フライトトラッカー"
+      - "oakley ゴーグル matte black"
+
 # 卖家黑名单：这些卖家的商品一律不推送（按账号 ID 匹配最可靠；显示名会改）
 blocked_sellers:
   - {platform: yahoo_auction, id: "5MZQUH579wGXcMjdwgPAMVLDyfE5z", name: "堀内", reason: "全是假货（Kiton/Zegna/Brioni/Loro Piana 全尺码、¥xx811 定价）"}
