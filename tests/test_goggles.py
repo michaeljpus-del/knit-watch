@@ -35,6 +35,12 @@ def ev(title, desc="", cond="新品、未使用", price=18000):
     ("【新品】OAKLEY LINE MINER M - BLACK - PRIZM SAGE GOLD IRIDIUM", "", "match"),
     ("新品OAKLEY スノーボードゴーグル PRIZMレンズ", "新品です。キッズ用です! カラー: ブラック", "reject"),
     ("OAKLEY LINE MINER L ゴーグル PRIZM", "・ベルトカラー: ブラック / ホワイトアイコン", "match"),
+    ("OAKLEY LINE MINER L ゴーグル PRIZM", "・ベルトカラー: ブラック/グレー / 薄いグレーアイコン", "confirm"),
+    ("OAKLEY LINE MINER L ゴーグル PRIZM", "■ストラップ色:ヘザード グレンシュ ブラック", "confirm"),
+    ("OAKLEY Flight Path L 7110-23 ゴーグル", "◆フレームカラー Matte Black ◆レンズカラー :Prizm Dark Grey", "match"),
+    ("OAKLEY LINEMINER M プリズム 新品タグ付き", "LINE MINER M MATTE BLACK / PRIZM GARNET 2027", "match"),
+    ("OAKLEY FLIGHT DECK MDB/PDGrey 新品", "FLIGHT DECK M DARK BRUSH/Prizm Snow Dark Grey", "reject"),
+    ("オークリー ラインマイナー L PRIZM Garnet 晴れ〜降雪時 対応", "型番 101-643-040 AOO7070LS-00002000", "reject"),
     ("OAKLEY LINE MINER L ゴーグル PRIZM", "・ベルトカラー: グレー / ブラックロゴ", "reject"),
     ("OAKLEY LINE MINER L MATTE BLACK PRIZM", "2回使用しました", "reject"),
 ])

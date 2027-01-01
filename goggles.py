@@ -10,7 +10,7 @@ MODELS = [  # 先长后短
     ("Line Miner", r"line\s*miner|ラインマイナー"), ("Flight Deck", r"flight\s*deck|フライトデッ[キク]"), ("Flight Tracker", r"flight\s*tracker|フライトトラッカー"),
     ("Flight Path", r"flight\s*path|フライトパス"), ("Flow Scape", r"flow\s*scape|フロースケープ"), ("Mont Scape", r"mont\s*scape|モントスケープ"), ("A-Frame", r"\ba[\s-]*frame|エーフレーム"), ("Fall Line", r"fall\s*line|フォールライン"),
     ("Target Line", r"target\s*line|ターゲットライン"), ("Airbrake", r"air\s*brake|エアブレイク"), ("Canopy", r"canopy|キャノピー"),
-    ("Corridor", r"corridor|コリドー"), ("Crowbar", r"crowbar|クローバー"), ("O-Frame", r"o[\s-]*frame|オーフレーム"),
+    ("Crowbar", r"crowbar|クローバー"), ("O-Frame", r"o[\s-]*frame|オーフレーム"),
 ]
 _MODEL_RX = "|".join(p for _, p in MODELS)
 _OAKLEY = r"oakley|オークリー?"
@@ -19,7 +19,7 @@ _ONLY_LENS = (r"互換|zero\s*tech|(?:用|専用)\s*(?:の)?\s*(?:交換)?\s*(?:
               r"|(?:交換|スペア|替え?|予備)\s*レンズ(?!\s*(?:\d\s*枚\s*)?(?:付|セット|あり|有|つき|も))|レンズカバー|ゴーグルカバー|ゴーグルソック|ケースのみ|ストラップのみ")
 _HAS_BODY = r"本体|ゴーグル\s*[+＋&]|(?:スペア|交換|予備|替え?)\s*レンズ\s*(?:\d\s*枚\s*)?(?:付|セット|つき)|レンズ\s*[2２]\s*枚"
 _SUNGLASS = r"サングラス|sunglass"  # 有的店把滑雪镜也写成「サングラス」，标题有滑雪镜型号就不算
-_OTHER = (r"眼鏡フレーム|sutro|スートロ|radar|レーダー|jacket|ジャケット|パンツ|ウェア|手袋|グローブ|ヘルメット|キャップ|ビーニー|flex\s*scape"
+_OTHER = (r"眼鏡フレーム|corridor|コリドー|sutro|スートロ|radar|レーダー|jacket|ジャケット|パンツ|ウェア|手袋|グローブ|ヘルメット|キャップ|ビーニー|flex\s*scape"
           r"|モトクロス|motocross|\bmx\b|エアブレイク\s*mx|バイク用|ベースレイヤー|baselayer")
 _KIDS = r"キッズ|ジュニア|子供|こども|youth|ユース|\bkids?\b|\bjr\b"
 _USED = (r"(?<!未)使用(?:回数|感(?:が)?(?:あり|有|ござい|少)|済)|[\d１-９一二三数]\s*[回度日]\s*(?:ほど|程度?|だけ|のみ)?\s*(?:の)?\s*(?:使用|着用|滑)|(?<!未)中古(?!市場|品(?:店|ショップ))|used\b")
@@ -27,12 +27,12 @@ _LENS_COLOR = (r"(?:\s*(?:snow|スノー|hi|ハイ|rose|ローズ|iced|アイス
                r"|pink|ピンク|garnet|ガーネット|gold|ゴールド|24\s*k|persimmon|パーシモン|clear|クリアー?|violet|argon|sage|セージ|blue|ブルー|red|レッド|green|グリーン|orange|オレンジ|iridium|イリジウム|ir\b))+")
 _BLACK = r"black|ブラック|黒|blackout"
 _NONBLACK = (r"white|ホワイト|白|red(?!bull)|レッド|赤|blue|ブルー|青|navy|ネイビー|紺|green|グリーン|緑|pink|ピンク|purple|パープル|紫|yellow|イエロー|黄|orange|オレンジ|gr[ea]y|グレー|グレイ"
-             r"|balsam|バルサム|paloma|lilac|sage|khaki|カーキ|camo|カモ|brown|ブラウン|beige|ベージュ|poseidon|jasmine|stonewash|burgundy|gold|ゴールド")
+             r"|balsam|バルサム|paloma|lilac|sage|khaki|カーキ|camo|カモ|brown|ブラウン|beige|ベージュ|poseidon|jasmine|stonewash|burgundy|gold|ゴールド|heather|ヘザー|grunge|グランジ|グレンシュ|dark\s*brush|ダークブラッシュ")
 _STRAP = r"(?:ストラップ|strap|バンド|ベルト|ゴムバンド)"
 
 
 # Mercari 卖家常用的配色缩写：「Flight Deck L MB/PIIri」= Matte Black 框 / Prizm Iced Iridium 镜片
-_ABBR = [(r"(?<![A-Za-z])(?:MB(?:k|lack)?|MDB|FPB(?:k|lac?k|lack)?)(?=\s*[/／])", " matte black "), (r"(?<![A-Za-z])(?:MW|GW)(?=\s*[/／])", " white "), (r"(?<![A-Za-z])MCG(?=\s*[/／])", " grey ")]
+_ABBR = [(r"(?<![A-Za-z])(?:MB(?:k|lack)?|FPB(?:k|lac?k|lack)?)(?=\s*[/／])", " matte black "), (r"(?<![A-Za-z])(?:MW|GW)(?=\s*[/／])", " white "), (r"(?<![A-Za-z])(?:MCG|MDB)(?=\s*[/／])", " grey ")]
 
 
 def _expand(t: str) -> str:
@@ -49,13 +49,15 @@ def strap_color(title: str, desc: str) -> tuple[str, str]:
     """('black'|'other'|'unknown', 依据)。优先看写明的镜带颜色；没写就看镜框配色（Oakley 的镜带通常与配色同色）。"""
     title = _expand(title)
     for t in (title, desc):
-        for m in re.finditer(_STRAP + r"(?:の?\s*(?:カラー|色))?\s*(?:[:：=は/]|\s)\s*([^\n。、,/／]{1,16})", t, I):
-            if c := _color(m.group(1)):
+        for m in re.finditer(_STRAP + r"(?:の?\s*(?:カラー|色))?\s*(?:[:：=は/]|\s)\s*([^\n。、,]{1,40})", t, I):
+            parts = [x for x in re.split(r"[/／]", m.group(1)) if not re.search(r"ロゴ|アイコン|logo|icon|レンズ|lens", x, I)]  # 「ブラック / ホワイトロゴ」只看带身
+            if c := _color(" ".join(parts)[:30]):
                 return ("black", "写明镜带黑色") if c == {"black"} else ("unknown", "镜带多色") if "black" in c else ("other", f"镜带 {m.group(1).strip()}")
         if re.search(r"(?:黒|ブラック|black)\s*(?:の)?\s*" + _STRAP, t, I):
             return "black", "写明镜带黑色"
     strip = lambda t: re.sub(r"[^\s/／,、]*(?:ミラー|mirror|iridium|イリジウム)[^\s/／,、]*", " ", re.sub(rf"(?:{_PRIZM}){_LENS_COLOR}", " ", t, flags=I), flags=I)
-    labelled = " ".join(re.findall(r"(?:フレーム|frame|本体|カラー|color|colour)(?:\s*(?:カラー|color|色))?\s*[:：]\s*([^\n。]{1,40})", desc, I))
+    labelled = " ".join(re.findall(r"(?:フレーム|frame|本体|カラー|color|colour)(?:\s*(?:カラー|color|色))?\s*[:：]\s*([^\n。]{1,40})", desc, I)
+                        + re.findall(r"フレーム(?:\s*カラー)?\s+([A-Za-z ]{4,30})", desc, I) + re.findall(r"((?:matte|gloss)\s*(?:black|white))\s*[/／]", desc, I))
     for t in (title, labelled):
         t = strip(re.sub(r"レンズ(?:カラー)?\s*[:：]?\s*[^\s/／]+(?:\s+[A-Za-z]+)*|lens\s*[:：]\s*[^\n/／]+", " ", t, flags=I))
         if c := _color(t):
@@ -91,6 +93,8 @@ def evaluate(it, cat: dict, cfg: dict, ev, now):
     t, d = P.normalize(it.title), P.normalize(f"{it.attrs}\n{it.desc}")
     if why := quick(it, cat):
         ev.reject.append(why)
+    if it.id in cat.get("not_black_ids", []):
+        ev.reject.append("颜色：看过照片，镜带不是黑色")
     ev.brand = "Oakley"
     ev.style = next((n for n, p in MODELS if re.search(p, t, I)), None) or next((n for n, p in MODELS if re.search(p, d, I)), "型号不明")
     size = re.search(r"(?<![A-Za-z0-9])(XL|XM|L|M|S)(?![A-Za-z0-9'])", t)
@@ -105,6 +109,8 @@ def evaluate(it, cat: dict, cfg: dict, ev, now):
         ev.reject.append("款式：儿童款（正文）")
     if ev.label_size == "S" or re.search(r"スモールまたはヤング", d):
         ev.warn.append("S 号：小脸/青少年适用")
+    if re.search(r"\baoo7\d{3}|レンズ(?:のみ|単品|だけ)(?:の|です|と)", d, I):
+        ev.reject.append("款式：只有镜片（正文）")
     if re.search(_PRIZM, f"{t}\n{d}", I):
         ev.material = "PRIZM"
     else:

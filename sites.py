@@ -328,7 +328,7 @@ def mercari_search(f: Fetcher, q: str, cap: int) -> list[Item]:
 
     async def job(m: Mercapi):
         r = await m.search(q, price_max=cap, status=[S.Status.STATUS_ON_SALE], sort_by=S.SortBy.SORT_CREATED_TIME)
-        return [Item("mercari", i.id_, SITES["mercari"]["url"] % i.id_, i.name, i.price) for i in r.items if "on_sale" in str(i.status).lower() and i.id_.startswith("m")]  # Shops 商品 mercapi 读不了详情，跳过
+        return [Item("mercari", i.id_, SITES["mercari"]["url"] % i.id_, i.name, i.price) for i in r.items if "on_sale" in str(i.status).lower() and re.fullmatch(r"m\d+", i.id_)]  # Shops 商品 mercapi 读不了详情，跳过
     return _mercari(f, job)
 
 
