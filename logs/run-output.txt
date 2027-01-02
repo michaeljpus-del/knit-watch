@@ -1,0 +1,22 @@
+Using CPython 3.14.4 interpreter at: /usr/bin/python3
+Creating virtual environment at: .venv
+Downloading cryptography (4.7MiB)
+Downloading pygments (1.2MiB)
+ Downloaded pygments
+ Downloaded cryptography
+Installed 25 packages in 6ms
+2027-01-02 16:38:46,722 WARNING [paypay] 搜索页没解析到商品：ランバン カシミヤ ブルゾン
+2027-01-02 16:39:15,219 WARNING [paypay] 搜索页没解析到商品：ゼニア ボンバー
+2027-01-02 16:41:50,043 INFO [mercari] 73 个查询，4591 个不重复商品
+2027-01-02 16:43:21,287 WARNING [paypay] 搜索页没解析到商品：ロロピアーナ ボンバー
+2027-01-02 16:43:45,849 WARNING [paypay] 搜索页没解析到商品：トムジェームス カシミヤ
+2027-01-02 16:44:11,431 WARNING [paypay] 搜索页没解析到商品：ブルネロクチネリ ボンバー
+2027-01-02 16:45:06,999 INFO [mercari] 共请求 116 次（详情页 43）
+2027-01-02 16:47:16,112 INFO [yahoo_auction] 146 个查询，5036 个不重复商品
+2027-01-02 16:47:31,786 INFO [paypay] 146 个查询，3840 个不重复商品
+2027-01-02 16:47:32,654 INFO [yahoo_auction] 共请求 150 次（详情页 4）
+2027-01-02 16:47:38,569 INFO [rakuma] 146 个查询，4266 个不重复商品
+2027-01-02 16:47:48,797 INFO [paypay] 共请求 149 次（详情页 3）
+2027-01-02 16:47:56,468 INFO [rakuma] 共请求 149 次（详情页 3）
+2027-01-02 16:47:56,491 INFO 2 个拍卖已结束，标记 closed
+2027-01-02 16:47:56,491 INFO 静默时段，即时提醒延后
